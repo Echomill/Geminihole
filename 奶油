@@ -1,0 +1,103 @@
+// 1. 用 Canvas 画一张粉白条纹奶油贴图（还原你原图里的条纹挤花质感）
+function createCreamStripeTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff5e6'; // 暖奶油白
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.fillStyle = '#f6cad7'; // 浅奶油粉
+  for (let y = 0; y < 128; y += 24) {
+    ctx.fillRect(0, y, 128, 10);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+// 2. 创建立体奶油花边围栏（替换你原来的白圆环围栏）
+function buildCreamBorder(mapSize) {
+  const group = new THREE.Group();
+  const half = mapSize / 2;
+
+  const creamMat = new THREE.MeshStandardMaterial({
+    map: createCreamStripeTexture(),
+    roughness: 0.35,   // 微微反光，像真奶油/糖霜
+    metalness: 0.02
+  });
+
+  // 糖珠材质（浅紫/奶白）
+  const pearlMat = new THREE.MeshStandardMaterial({
+    color: 0xe6d5f5,
+    roughness: 0.25,
+    metalness: 0.1
+  });
+
+  // 一朵贝壳奶油的几何体（压扁 + 拉长）
+  const puffGeo = new THREE.SphereGeometry(1.15, 16, 12);
+  puffGeo.scale(1.25, 0.52, 0.85);
+
+  const pearlGeo = new THREE.SphereGeometry(0.28, 12, 10);
+
+  const step = 1.9; // 每朵奶油的间距
+  const count = Math.floor(mapSize / step);
+
+  // 沿四条边摆放
+  const sides = [
+    { startX: -half, startZ: -half, dx: step, dz: 0, rotY: 0.45 },          // 上边
+    { startX: -half, startZ:  half, dx: step, dz: 0, rotY: 0.45 },          // 下边
+    { startX: -half, startZ: -half, dx: 0, dz: step, rotY: Math.PI / 2 + 0.45 }, // 左边
+    { startX:  half, startZ: -half, dx: 0, dz: step, rotY: Math.PI / 2 + 0.45 }  // 右边
+  ];
+
+  sides.forEach(s => {
+    for (let i = 0; i <= count; i++) {
+      const puff = new THREE.Mesh(puffGeo, creamMat);
+      puff.position.set(s.startX + s.dx * i, 0.35, s.startZ + s.dz * i);
+      puff.rotation.y = s.rotY;
+      puff.rotation.z = 0.22; // 微微斜着叠起来，更有挤花感
+      puff.castShadow = true;
+      puff.receiveShadow = true;
+      group.add(puff);
+
+      // 每隔两朵在内侧点缀一颗小糖珠
+      if (i % 2 === 0 && i > 0 && i < count) {
+        const pearl = new THREE.Mesh(pearlGeo, pearlMat);
+        const offsetX = s.dz !== 0 ? (s.startX < 0 ? 1.3 : -1.3) : 0;
+        const offsetZ = s.dx !== 0 ? (s.startZ < 0 ? 1.3 : -1.3) : 0;
+        pearl.position.set(puff.position.x + offsetX, 0.22, puff.position.z + offsetZ);
+        group.add(pearl);
+      }
+    }
+  });
+
+  // 四个角落放你原本的粉色玫瑰花（用来遮住拼接缝）
+  const corners = [
+    [-half, -half], [half, -half], [-half, half], [half, half]
+  ];
+  corners.forEach(([x, z]) => {
+    const rose = createRosePlaceholder(); // 换成你图里现成的粉色玫瑰生成函数
+    rose.position.set(x, 0, z);
+    group.add(rose);
+  });
+
+  scene.add(group);
+  return group;
+}
+
+// 如果你想先测试，这是简单的玫瑰占位函数
+function createRosePlaceholder() {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: 0xf48fb1, roughness: 0.4 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x81c784, roughness: 0.6 });
+  for (let i = 0; i < 3; i++) {
+    const r = 1.6 - i * 0.45;
+    const layer = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.7, r, 0.55, 16), mat);
+    layer.position.y = 0.3 + i * 0.35;
+    g.add(layer);
+  }
+  const leaf = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.15, 0.9), leafMat);
+  leaf.position.y = 0.15;
+  leaf.rotation.y = Math.PI / 4;
+  g.add(leaf);
+  return g;
+}
