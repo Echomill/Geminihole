@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <!-- 禁止手机端双击缩放 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hole.io 手机版基础操作参考</title>
+  <style>
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #1e1e24;
+      touch-action: none; /* 关键：禁用默认滚动与缩放 */
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    #hud {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      color: #fff; background: rgba(0, 0, 0, 0.5);
+      padding: 8px 16px; border-radius: 20px;
+      font-size: 14px; white-space: nowrap;
+      pointer-events: none; z-index: 10;
+    }
+    /* 手机端浮动虚拟摇杆 */
+    #joystick-base {
+      position: fixed; width: 110px; height: 110px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.12);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      display: none; z-index: 20;
+    }
+    #joystick-knob {
+      position: fixed; width: 46px; height: 46px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.75);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      display: none; z-index: 21;
+    }
+    #tip {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+      color: rgba(255, 255, 255, 0.85); font-size: 14px;
+      background: rgba(0, 0, 0, 0.35); padding: 6px 14px;
+      border-radius: 16px; pointer-events: none; z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">分数: 0 | 半径: 1.00 | 剩余: 7</div>
+  <div id="tip">按住屏幕任意位置拖动控制黑洞</div>
+  <div id="joystick-base"></div>
+  <div id="joystick-knob"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script>
+    // ==========================================
+    // 1. 场景、相机、渲染器（针对手机高分屏优化）
+    // ==========================================
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87ceeb);
+
+    const camera = new THREE.PerspectiveCamera(
+      52, window.innerWidth / window.innerHeight, 0.1, 200
+    );
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); // 兼顾清晰度与流畅度
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.75);
+    dirLight.position.set(10, 20, 10);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
+
+    // ==========================================
+    // 2. 地面
+    // ==========================================
+    const groundSize = 26;
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(groundSize, groundSize),
+      new THREE.MeshStandardMaterial({ color: 0x7cb342 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const grid = new THREE.GridHelper(groundSize, 13, 0x558b2f, 0x689f38);
+    grid.position.y = 0.01;
+    scene.add(grid);
+
+    // ==========================================
+    // 3. 黑洞
+    // ==========================================
+    const hole = new THREE.Group();
+    const holeInner = new THREE.Mesh(
+      new THREE.CircleGeometry(1, 48),
+      new THREE.MeshBasicMaterial({ color: 0x050505 })
+    );
+    holeInner.rotation.x = -Math.PI / 2;
+
+    const holeRim = new THREE.Mesh(
+      new THREE.RingGeometry(0.95, 1.12, 48),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    holeRim.rotation.x = -Math.PI / 2;
+    holeRim.position.y = -0.005;
+
+    hole.add(holeInner, holeRim);
+    hole.position.set(0, 0.02, 0);
+    scene.add(hole);
+
+    let holeRadius = 1.0;
+    let targetRadius = 1.0;
+    let score = 0;
+    const maxSpeed = 10;
+
+    // ==========================================
+    // 4. 几样不同大小的测试物品
+    // ==========================================
+    const items = [];
+    const itemConfigs = [
+      { color: 0xffb74d, size: 0.6, h: 0.6, x: -2.8, z: -2.0, score: 1, grow: 0.14 },
+      { color: 0xa1887f, size: 0.5, h: 0.8, x:  2.8, z: -2.0, score: 1, grow: 0.14 },
+      { color: 0xef5350, size: 0.6, h: 0.6, x:  0.0, z: -4.2, score: 1, grow: 0.14 },
+      { color: 0x4fc3f7, size: 0.7, h: 0.9, x: -3.5, z:  3.0, score: 1, grow: 0.16 },
+      { color: 0xab47bc, size: 1.2, h: 1.2, x:  3.5, z:  2.8, score: 3, grow: 0.24 },
+      { color: 0x26a69a, size: 1.4, h: 1.8, x:  0.0, z:  5.8, score: 4, grow: 0.30 },
+      { color: 0x78909c, size: 2.0, h: 3.0, x: -5.5, z: -6.0, score: 10, grow: 0.45 },
+    ];
+
+    itemConfigs.forEach(cfg => {
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(cfg.size, cfg.h, cfg.size),
+        new THREE.MeshStandardMaterial({ color: cfg.color })
+      );
+      mesh.position.set(cfg.x, cfg.h / 2, cfg.z);
+      mesh.castShadow = true;
+      scene.add(mesh);
+
+      items.push({
+        mesh,
+        radius: cfg.size * 0.6,
+        score: cfg.score,
+        grow: cfg.grow,
+        state: 'idle',
+        velY: 0
+      });
+    });
+
+    // ==========================================
+    // 5. 手机端触摸摇杆控制（同时兼容鼠标测试）
+    // ==========================================
+    const joyBase = document.getElementById('joystick-base');
+    const joyKnob = document.getElementById('joystick-knob');
+    const tipEl = document.getElementById('tip');
+
+    const maxJoyRadius = 50; // 摇杆最大拖动半径(px)
+    let activePointerId = null;
+    let startX = 0, startY = 0;
+    let inputX = 0, inputZ = 0; // 范围 -1 ~ 1
+
+    function showJoystick(x, y) {
+      joyBase.style.left = x + 'px';
+      joyBase.style.top = y + 'px';
+      joyBase.style.display = 'block';
+      joyKnob.style.left = x + 'px';
+      joyKnob.style.top = y + 'px';
+      joyKnob.style.display = 'block';
+      if (tipEl) tipEl.style.display = 'none';
+    }
+
+    function hideJoystick() {
+      joyBase.style.display = 'none';
+      joyKnob.style.display = 'none';
+    }
+
+    window.addEventListener('pointerdown', e => {
+      if (activePointerId !== null) return; // 只响应第一根手指
+      activePointerId = e.pointerId;
+      startX = e.clientX;
+      startY = e.clientY;
+      showJoystick(startX, startY);
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (e.pointerId !== activePointerId) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < 4) { // 小死区防止手指轻触抖动
+        inputX = 0;
+        inputZ = 0;
+        joyKnob.style.left = startX + 'px';
+        joyKnob.style.top = startY + 'px';
+        return;
+      }
+
+      const clamped = Math.min(dist, maxJoyRadius);
+      const nx = dx / dist;
+      const ny = dy / dist;
+
+      // 更新摇杆圆球位置
+      joyKnob.style.left = (startX + nx * clamped) + 'px';
+      joyKnob.style.top = (startY + ny * clamped) + 'px';
+
+      // 输出带力度的方向向量（轻推慢走，推到底全速）
+      const strength = clamped / maxJoyRadius;
+      inputX = nx * strength;
+      inputZ = ny * strength;
+    });
+
+    function endTouch(e) {
+      if (e.pointerId !== activePointerId) return;
+      activePointerId = null;
+      inputX = 0;
+      inputZ = 0;
+      hideJoystick();
+    }
+    window.addEventListener('pointerup', endTouch);
+    window.addEventListener('pointercancel', endTouch);
+
+    // 额外阻止 iOS Safari 拖动时整页晃动
+    document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+
+    // ==========================================
+    // 6. 游戏主循环
+    // ==========================================
+    const clock = new THREE.Clock();
+    const hudEl = document.getElementById('hud');
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      // --- A. 移动黑洞 ---
+      hole.position.x += inputX * maxSpeed * dt;
+      hole.position.z += inputZ * maxSpeed * dt;
+
+      const limit = groundSize / 2 - holeRadius;
+      hole.position.x = Math.max(-limit, Math.min(limit, hole.position.x));
+      hole.position.z = Math.max(-limit, Math.min(limit, hole.position.z));
+
+      // --- B. 平滑放大 ---
+      holeRadius = THREE.MathUtils.lerp(holeRadius, targetRadius, 6 * dt);
+      hole.scale.set(holeRadius, 1, holeRadius);
+
+      // --- C. 吞噬与掉落判定 ---
+      let remaining = 0;
+      items.forEach(item => {
+        if (item.state === 'eaten') return;
+        remaining++;
+
+        if (item.state === 'idle') {
+          const dx = hole.position.x - item.mesh.position.x;
+          const dz = hole.position.z - item.mesh.position.z;
+          const dist = Math.hypot(dx, dz);
+
+          if (holeRadius > item.radius && dist < holeRadius - item.radius * 0.25) {
+            item.state = 'falling';
+          }
+        } else if (item.state === 'falling') {
+          item.mesh.position.x = THREE.MathUtils.lerp(item.mesh.position.x, hole.position.x, 8 * dt);
+          item.mesh.position.z = THREE.MathUtils.lerp(item.mesh.position.z, hole.position.z, 8 * dt);
+          item.velY += 28 * dt;
+          item.mesh.position.y -= item.velY * dt;
+          item.mesh.rotation.x += 4 * dt;
+          item.mesh.rotation.z += 2 * dt;
+
+          if (item.mesh.position.y < -4) {
+            item.state = 'eaten';
+            scene.remove(item.mesh);
+            score += item.score;
+            targetRadius += item.grow;
+          }
+        }
+      });
+
+      // --- D. 相机跟随（自动适配竖屏更远视野） ---
+      const isPortrait = window.innerHeight > window.innerWidth;
+      const portraitZoom = isPortrait ? 1.45 : 1.0;
+      const camOffsetY = (9 + holeRadius * 4) * portraitZoom;
+      const camOffsetZ = (8 + holeRadius * 3.8) * portraitZoom;
+
+      camera.position.lerp(
+        new THREE.Vector3(hole.position.x, camOffsetY, hole.position.z + camOffsetZ),
+        5 * dt
+      );
+      camera.lookAt(hole.position.x, 0, hole.position.z);
+
+      hudEl.textContent = `分数: ${score} | 半径: ${holeRadius.toFixed(2)} | 剩余: ${remaining}`;
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>
