@@ -1,257 +1,607 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hole.io 基础操作极简参考</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { overflow: hidden; background: #1e1e24; font-family: sans-serif; }
-    #hud {
-      position: fixed; top: 16px; left: 16px; color: #fff;
-      background: rgba(0, 0, 0, 0.55); padding: 10px 14px;
-      border-radius: 8px; font-size: 14px; line-height: 1.6;
-      pointer-events: none;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hole.io 吞噬规则手册 · 甜品物品版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#080a12; --bg2:#0e1220; --card:#141a2e; --card2:#1b2340;
+    --line:#263056; --txt:#eef1fc; --muted:#9aa6c8; --faint:#67739a;
+    --cyan:#45d6ff; --violet:#9b7bff; --pink:#f472b6; --green:#4ade80; --amber:#ffb454;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg); color:var(--txt); font-family:"Noto Sans SC","Space Grotesk",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; line-height:1.65}
+  h1,h2,h3,h4{font-family:"Space Grotesk","Noto Sans SC",sans-serif; line-height:1.25}
+  a{color:var(--cyan); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1060px; margin:0 auto; padding:0 22px}
+
+  nav{position:sticky; top:0; z-index:50; background:rgba(8,10,18,.85); backdrop-filter:blur(14px); border-bottom:1px solid var(--line)}
+  .nav-inner{display:flex; align-items:center; gap:18px; max-width:1060px; margin:0 auto; padding:13px 22px}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:15px; white-space:nowrap}
+  .brand .hole{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2a2f55 0%,#000 60%); box-shadow:0 0 14px var(--violet)}
+  .nav-links{display:flex; gap:16px; margin-left:auto; flex-wrap:wrap}
+  .nav-links a{color:var(--muted); font-size:13px; font-weight:500}
+  .nav-links a:hover{color:var(--txt); text-decoration:none}
+
+  header.hero{padding:72px 0 48px; position:relative; overflow:hidden;
+    background:radial-gradient(640px 300px at 20% 0%,rgba(155,123,255,.16),transparent 62%),
+               radial-gradient(640px 320px at 85% 25%,rgba(69,214,255,.13),transparent 62%),
+               linear-gradient(180deg,var(--bg2),var(--bg))}
+  .kicker{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--cyan); font-weight:600; margin-bottom:16px}
+  .kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--green); box-shadow:0 0 10px var(--green)}
+  header.hero h1{font-size:clamp(30px,4.8vw,48px); letter-spacing:-.01em; margin-bottom:14px}
+  header.hero h1 .grad{background:linear-gradient(90deg,var(--cyan),var(--violet) 55%,var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent}
+  header.hero p.lede{color:var(--muted); max-width:680px; font-size:15.5px}
+  .hero-formula{margin-top:28px; display:flex; flex-wrap:wrap; gap:12px; align-items:center}
+  .formula-chip{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 18px; font-size:14px}
+  .formula-chip b{color:var(--cyan)}
+  .formula-chip .arrow{color:var(--faint); margin:0 8px}
+
+  section{padding:48px 0 8px}
+  .sec-head{margin-bottom:24px}
+  .sec-head .eyebrow{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--violet); font-weight:600}
+  .sec-head h2{font-size:clamp(22px,3vw,30px); margin-top:8px}
+  .sec-head p{color:var(--muted); margin-top:8px; font-size:14.5px; max-width:720px}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px}
+  .grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+  .grid-2{display:grid; grid-template-columns:repeat(2,1fr); gap:16px}
+
+  .rule-card h3{font-size:16px; margin-bottom:10px; display:flex; align-items:center; gap:10px}
+  .rule-card .num{width:28px;height:28px;flex:0 0 28px;border-radius:9px; display:inline-flex;align-items:center;justify-content:center; background:linear-gradient(135deg,var(--violet),var(--cyan)); color:#07101f; font-weight:700; font-size:14px}
+  .rule-card p{color:var(--muted); font-size:13.8px}
+  .rule-card p b{color:var(--txt)}
+
+  /* Growth ladder */
+  .tier{position:relative; overflow:hidden}
+  .tier .t-top{display:flex; align-items:center; gap:12px; margin-bottom:14px}
+  .tier .t-badge{width:34px;height:34px;border-radius:10px; display:flex;align-items:center;justify-content:center; font-weight:700; font-size:15px}
+  .tier.t1 .t-badge{background:rgba(69,214,255,.15); color:var(--cyan)}
+  .tier.t2 .t-badge{background:rgba(155,123,255,.16); color:var(--violet)}
+  .tier.t3 .t-badge{background:rgba(244,114,182,.16); color:var(--pink)}
+  .tier h3{font-size:16px}
+  .tier .t-sub{display:block; color:var(--faint); font-size:12.5px; margin-top:2px}
+  .tier ul{list-style:none; display:flex; flex-direction:column; gap:8px}
+  .tier li{display:flex; gap:10px; align-items:flex-start; color:var(--muted); font-size:13.8px}
+  .tier li::before{content:""; width:7px;height:7px;border-radius:50%; margin-top:8px; flex:0 0 7px}
+  .tier.t1 li::before{background:var(--cyan)}
+  .tier.t2 li::before{background:var(--violet)}
+  .tier.t3 li::before{background:var(--pink)}
+  .tier li b{color:var(--txt); font-weight:500}
+
+  /* Interactive demo */
+  .demo{display:grid; grid-template-columns:300px 1fr; gap:26px; align-items:center}
+  .demo-stage{background:var(--card2); border:1px solid var(--line); border-radius:18px; height:300px; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden}
+  .demo-stage::before{content:""; position:absolute; inset:0; background:
+    linear-gradient(rgba(99,116,175,.10) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(99,116,175,.10) 1px,transparent 1px);
+    background-size:28px 28px}
+  .demo-hole{position:relative; border-radius:50%;
+    background:radial-gradient(circle at 38% 34%,#3a4170 0%,#141830 34%,#000 68%);
+    box-shadow:0 0 40px rgba(155,123,255,.45), inset 0 0 26px rgba(69,214,255,.18);
+    transition:width .25s ease, height .25s ease}
+  .demo-stage .stage-label{position:absolute; bottom:12px; left:0; right:0; text-align:center; color:var(--muted); font-size:12.5px}
+  .demo-controls .row{margin-bottom:14px}
+  .demo-controls label{display:block; font-size:13px; color:var(--muted); margin-bottom:8px}
+  .demo-controls label b{color:var(--txt)}
+  input[type=range]{width:100%; accent-color:var(--violet)}
+  .obj-list{display:flex; flex-direction:column; gap:8px}
+  .obj{display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; background:var(--card2); border:1px solid var(--line); border-radius:11px; padding:10px 14px; transition:all .2s ease}
+  .obj .oname{font-size:13.8px}
+  .obj .ostate{font-size:12px; font-weight:600; padding:3px 12px; border-radius:999px; white-space:nowrap}
+  .obj.ok{border-color:rgba(74,222,128,.4)}
+  .obj.ok .ostate{background:rgba(74,222,128,.14); color:var(--green)}
+  .obj.lock{opacity:.62}
+  .obj.lock .ostate{background:rgba(255,180,84,.13); color:var(--amber)}
+  .obj{cursor:pointer; user-select:none}
+  .obj.eaten{opacity:.22; pointer-events:none}
+  .obj.eaten .oname{text-decoration:line-through}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .obj.shake{animation:shake .35s ease}
+  .massbar{height:10px; background:var(--card2); border:1px solid var(--line); border-radius:999px; overflow:hidden}
+  #massFill{height:100%; width:0; background:linear-gradient(90deg,var(--cyan),var(--violet)); transition:width .35s ease}
+  .pop{position:absolute; color:var(--green); font-weight:700; font-size:14px; pointer-events:none; animation:popup .85s ease forwards; z-index:5}
+  @keyframes popup{0%{opacity:0; transform:translateY(8px)}20%{opacity:1}100%{opacity:0; transform:translateY(-28px)}}
+
+  /* Physics detail section */
+  .steps{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+  .step .s-no{width:30px;height:30px;border-radius:9px; display:flex;align-items:center;justify-content:center; font-weight:700; background:rgba(69,214,255,.14); color:var(--cyan); margin-bottom:12px}
+  .step h3{font-size:15px; margin-bottom:8px}
+  .step p{color:var(--muted); font-size:13.4px}
+  .step p b{color:var(--txt)}
+  .wwrap{overflow-x:auto; border:1px solid var(--line); border-radius:16px; background:var(--card)}
+  table.wt{width:100%; border-collapse:collapse; min-width:680px}
+  table.wt th, table.wt td{padding:13px 16px; text-align:left; border-bottom:1px solid var(--line); font-size:13.4px; vertical-align:top}
+  table.wt th{font-family:"Space Grotesk","Noto Sans SC",sans-serif; font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); background:var(--card2)}
+  table.wt tr:last-child td{border-bottom:none}
+  .pill{display:inline-block; padding:2px 12px; border-radius:999px; font-size:12px; font-weight:600}
+  .p-light{background:rgba(69,214,255,.14); color:var(--cyan)}
+  .p-mid{background:rgba(155,123,255,.15); color:var(--violet)}
+  .p-heavy{background:rgba(244,114,182,.15); color:var(--pink)}
+  .p-pvp{background:rgba(74,222,128,.14); color:var(--green)}
+  .note-card p{color:var(--muted); font-size:13.8px}
+  .note-card p b{color:var(--txt)}
+  .note-card h3{font-size:15px; margin-bottom:8px}
+
+  /* PvP cases */
+  .pvp{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+  .pvp .case h3{font-size:15px; margin-bottom:8px}
+  .pvp .case .vs{display:flex; align-items:center; justify-content:center; gap:14px; margin:14px 0}
+  .pvp .hole-mini{border-radius:50%; background:radial-gradient(circle at 38% 34%,#3a4170 0%,#141830 40%,#000 70%); box-shadow:0 0 18px rgba(155,123,255,.4)}
+  .pvp .case p{color:var(--muted); font-size:13.5px}
+  .pvp .case.good h3{color:var(--green)}
+  .pvp .case.bad h3{color:var(--pink)}
+  .pvp .case.tie h3{color:var(--amber)}
+
+  .do-dont{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  .do-dont .col{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px}
+  .do-dont h3{font-size:15px; margin-bottom:14px}
+  .do-dont ul{list-style:none; display:flex; flex-direction:column; gap:10px}
+  .do-dont li{display:flex; gap:10px; font-size:13.8px; color:var(--muted)}
+  .do-dont li .mk{font-weight:700; flex:0 0 18px}
+  .col.do h3{color:var(--green)}
+  .col.do .mk{color:var(--green)}
+  .col.dont h3{color:var(--pink)}
+  .col.dont .mk{color:var(--pink)}
+
+  .flat-rules{display:grid; grid-template-columns:repeat(2,1fr); gap:14px}
+  .flat-rules .fr{display:flex; gap:12px; align-items:flex-start; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .flat-rules .fr .ic{width:30px;height:30px;flex:0 0 30px;border-radius:9px; background:rgba(69,214,255,.13); display:flex;align-items:center;justify-content:center}
+  .flat-rules .fr p{font-size:13.5px; color:var(--muted)}
+  .flat-rules .fr b{color:var(--txt)}
+
+  footer{padding:44px 0 36px; margin-top:44px; border-top:1px solid var(--line); background:var(--bg2)}
+  .src{display:flex; flex-direction:column; gap:6px; margin-top:14px}
+  .src a{color:var(--muted); font-size:12.8px; word-break:break-all}
+  .foot-note{color:var(--faint); font-size:12.5px; margin-top:18px}
+  .reveal{opacity:0; transform:translateY(16px); transition:opacity .55s ease, transform .55s ease}
+  .reveal.in{opacity:1; transform:none}
+
+  @media (max-width:880px){
+    .grid-3,.pvp{grid-template-columns:1fr}
+    .grid-2,.do-dont{grid-template-columns:1fr}
+    .demo{grid-template-columns:1fr}
+    .flat-rules{grid-template-columns:1fr}
+  }
+</style>
 </head>
 <body>
-  <div id="hud">
-    <div>操作：WASD / 方向键，或按住鼠标/手指拖动</div>
-    <div id="info">分数: 0 | 黑洞半径: 1.00 | 剩余物品: 0</div>
+
+<nav>
+  <div class="nav-inner">
+    <div class="brand"><span class="hole"></span><span>Hole.io 吞噬规则手册</span></div>
+    <div class="nav-links">
+      <a href="#core">核心规则</a>
+      <a href="#ladder">成长阶梯</a>
+      <a href="#physics">吞噬细节</a>
+      <a href="#demo">互动演示</a>
+      <a href="#pvp">互吞规则</a>
+      <a href="#tips">实战要点</a>
+    </div>
   </div>
+</nav>
 
-  <!-- 引入 Three.js -->
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-  <script>
-    // ==========================================
-    // 1. 基础场景、相机、渲染器
-    // ==========================================
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x87ceeb); // 天空蓝
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker"><span class="dot"></span><span>甜品主题物品版 · 原版吞噬物理规则</span></div>
+    <h1>黑洞的<span class="grad">吞噬规则</span>：<br>吃得下，才长得大</h1>
+    <p class="lede">《Hole.io》的全部判定都建立在一条物理规则上：甜品尺寸小于你的洞口，才能被吸入。本页把吞噬判定、成长阶段、玩家互吞和硬性限制整理成规则手册，物品以糖果、饼干、蛋糕、可乐、巧克力等甜品为例，附可拖动的大小演示。</p>
+    <div class="hero-formula">
+      <span class="formula-chip"><b>甜品尺寸 &lt; 洞口直径</b> → 可以吸入</span>
+      <span class="formula-chip"><span class="arrow">→</span> 吞入 <b>质量 / 分数</b></span>
+      <span class="formula-chip"><span class="arrow">→</span> 洞口 <b>变大一档</b></span>
+      <span class="formula-chip"><span class="arrow">→</span> 解锁 <b>更大目标</b></span>
+    </div>
+  </div>
+</header>
 
-    const camera = new THREE.PerspectiveCamera(
-      50, window.innerWidth / window.innerHeight, 0.1, 200
-    );
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = true;
-    document.body.appendChild(renderer.domElement);
+<!-- 核心规则 -->
+<section id="core">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Core Rules</div>
+      <h2>四条核心吞噬规则</h2>
+    </div>
+    <div class="grid-3">
+      <div class="card rule-card reveal">
+        <h3><span class="num">1</span><span>尺寸门槛判定</span></h3>
+        <p>黑洞没有血量和攻击力，唯一属性是<b>洞口大小</b>。只有整体尺寸小于当前洞口的甜品会被吸入；太大的甜品会被挡住、弹开，无法吞入。</p>
+      </div>
+      <div class="card rule-card reveal">
+        <h3><span class="num">2</span><span>吞噬即成长</span></h3>
+        <p>每吞一件甜品，洞口半径和质量条同时增长；吞得越多越大。质量直接换算成分数，排行榜按质量排名，不是按"数量"排名。</p>
+      </div>
+      <div class="card rule-card reveal">
+        <h3><span class="num">3</span><span>成长不可逆</span></h3>
+        <p>变大后不会缩小；甜品被吸入时有物理翻滚掉落动画，沿洞口边缘坠落，不是凭空消失。大洞口可以覆盖小洞口吃剩下的残渣。</p>
+      </div>
+      <div class="card rule-card reveal">
+        <h3><span class="num">4</span><span>等级递进解锁</span></h3>
+        <p>甜品按体积分层：先吞糖果小食，再喝可乐、啃巧克力，最后整只蛋糕、冰淇淋车。跳级硬啃大蛋糕只会卡住，必须逐级发育。</p>
+      </div>
+      <div class="card rule-card reveal">
+        <h3><span class="num">5</span><span>同场竞争资源</span></h3>
+        <p>甜品总量有限，先到先吞。经典模式 2 分钟结束结算；大逃杀模式中其他玩家也是"可吞噬资源"。</p>
+      </div>
+      <div class="card rule-card reveal">
+        <h3><span class="num">6</span><span>镜头随体型放大</span></h3>
+        <p>洞口越大，相机自动拉远，视野越广。早期贴着摊位捡糖果，后期俯瞰整片甜品区规划路线。</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-    // 灯光
-    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
-    dirLight.position.set(10, 20, 10);
-    dirLight.castShadow = true;
-    scene.add(dirLight);
+<!-- 成长阶梯 -->
+<section id="ladder">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Growth Ladder</div>
+      <h2>三段成长阶梯：每阶段能吃什么</h2>
+      <p>顺序基本固定；同类甜品体积越大，给出的质量越多。</p>
+    </div>
+    <div class="grid-3">
+      <div class="card tier t1 reveal">
+        <div class="t-top"><span class="t-badge">Ⅰ</span><span><h3>出生期 · 捡糖果</h3><span class="t-sub">洞口极小，贴着摊位移动</span></span></div>
+        <ul>
+          <li><span><b>糖果 / 棒棒糖</b>：最基础质量，顺路就吞</span></li>
+          <li><span><b>曲奇饼干 / 马卡龙</b>：摊位上密集分布</span></li>
+          <li><span><b>棉花糖 / 冰棍</b>：轻便小件，吸入最快</span></li>
+          <li><span><b>薯片 / 小袋零食</b>：分散但密度高</span></li>
+        </ul>
+      </div>
+      <div class="card tier t2 reveal">
+        <div class="t-top"><span class="t-badge">Ⅱ</span><span><h3>成长期 · 喝饮品吃甜点</h3><span class="t-sub">洞口扩大，可吞饮品与甜点</span></span></div>
+        <ul>
+          <li><span><b>罐装可乐 / 瓶装汽水</b>：摊位主力目标</span></li>
+          <li><span><b>巧克力排 / 能量棒</b>：体积更大，质量更高</span></li>
+          <li><span><b>甜甜圈 / 纸杯蛋糕</b>：成盘连吃效率高</span></li>
+          <li><span><b>大杯奶茶 / 华夫饼</b>：开始啃大份甜品</span></li>
+        </ul>
+      </div>
+      <div class="card tier t3 reveal">
+        <div class="t-top"><span class="t-badge">Ⅲ</span><span><h3>巨兽期 · 整盘吞甜品城</h3><span class="t-sub">巨型洞口，整盘整车吞入</span></span></div>
+        <ul>
+          <li><span><b>生日蛋糕 / 千层蛋糕</b>：成排推进</span></li>
+          <li><span><b>多层婚礼蛋糕 / 巨型冰淇淋</b>：单笔质量极高</span></li>
+          <li><span><b>冰淇淋车 / 甜品店柜台 / 巧克力喷泉</b>：地图制高点</span></li>
+          <li><span><b>比你小的玩家黑洞</b>：一口吞掉，质量暴涨</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
 
-    // ==========================================
-    // 2. 创建地面（仅作展示和边界限制）
-    // ==========================================
-    const groundSize = 30;
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(groundSize, groundSize),
-      new THREE.MeshStandardMaterial({ color: 0x7cb342 })
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    scene.add(ground);
+<!-- 吞噬细节 -->
+<section id="physics">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Swallow Detail</div>
+      <h2>吞噬细节：甜品是怎么"掉下去"的</h2>
+      <p>原版用实时物理模拟吞噬过程：甜品不是碰到就凭空消失，而是贴边、失衡、坠落、结算四个阶段连续发生；越重的东西，停顿和下坠感越明显。</p>
+    </div>
 
-    // 辅助网格线，方便看移动速度
-    const grid = new THREE.GridHelper(groundSize, 15, 0x558b2f, 0x689f38);
-    grid.position.y = 0.01;
-    scene.add(grid);
+    <div class="steps" style="margin-bottom:18px">
+      <div class="card step reveal">
+        <span class="s-no">1</span>
+        <h3>贴近触发</h3>
+        <p>洞口是一个<b>圆形碰撞区</b>：甜品边缘先越过洞口边缘就开始被吸附，不需要整杯可乐、整只蛋糕先进来。贴着甜点摊位侧面横扫而过，触发最顺。</p>
+      </div>
+      <div class="card step reveal">
+        <span class="s-no">2</span>
+        <h3>边缘失衡（重量感来源）</h3>
+        <p>甜品先在洞口边缘<b>倾斜、晃一下</b>：糖果、饼干几乎不停；可乐杯、甜甜圈侧翻半拍；整只蛋糕会翘起一角、奶油卡顿晃动——这一下顿挫就是"有重量"的手感。</p>
+      </div>
+      <div class="card step reveal">
+        <span class="s-no">3</span>
+        <h3>坠落翻滚</h3>
+        <p>支撑失去后朝洞口中心<b>倒下、翻滚</b>：糖果饼干笔直快速坠入；蛋糕冰淇淋下沉慢、奶油碎屑飞溅、顶层先塌。体积超标的甜品掉不进去，会卡在洞口。</p>
+      </div>
+      <div class="card step reveal">
+        <span class="s-no">4</span>
+        <h3>入洞结算</h3>
+        <p>落入中心瞬间：<b>质量条跳涨、加分数</b>；质量累计到档位洞口才明显胀大；小件音效清脆、大件低沉轰鸣，镜头伴随轻微缩放反馈。</p>
+      </div>
+    </div>
 
-    // ==========================================
-    // 3. 创建黑洞（由黑圆心 + 白色/灰色外圈组成）
-    // ==========================================
-    const hole = new THREE.Group();
-    const holeInner = new THREE.Mesh(
-      new THREE.CircleGeometry(1, 48),
-      new THREE.MeshBasicMaterial({ color: 0x050505 })
-    );
-    holeInner.rotation.x = -Math.PI / 2;
+    <div class="wwrap reveal" style="margin-bottom:18px">
+      <table class="wt">
+        <thead>
+          <tr><th>重量档</th><th>代表甜品</th><th>吸入速度</th><th>边缘姿态</th><th>掉落与声音</th><th>质量贡献</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="pill p-light">轻</span></td>
+            <td><span>糖果、棒棒糖、马卡龙、棉花糖、冰棍</span></td>
+            <td><span>瞬间吸入，无停顿</span></td>
+            <td><span>直接滑入洞内</span></td>
+            <td><span>轻脆短促音效，几乎无扬尘</span></td>
+            <td><span>单笔小，靠连续数量累积</span></td>
+          </tr>
+          <tr>
+            <td><span class="pill p-mid">中</span></td>
+            <td><span>罐装可乐、奶茶杯、巧克力排、甜甜圈、纸杯蛋糕</span></td>
+            <td><span>半拍延迟</span></td>
+            <td><span>在洞口边缘侧翻、打晃</span></td>
+            <td><span>中频滚动声，带轻微尘土</span></td>
+            <td><span>中等，前中期发育主力</span></td>
+          </tr>
+          <tr>
+            <td><span class="pill p-heavy">重</span></td>
+            <td><span>生日蛋糕、多层婚礼蛋糕、冰淇淋车、甜品店柜台、巧克力喷泉</span></td>
+            <td><span>明显顿挫，先翘边再下沉</span></td>
+            <td><span>整体倾斜、局部坍塌、碎屑外溅</span></td>
+            <td><span>低沉轰鸣 + 烟尘，下坠速度慢</span></td>
+            <td><span>单笔大，冲榜靠它</span></td>
+          </tr>
+          <tr>
+            <td><span class="pill p-pvp">对手</span></td>
+            <td><span>比你小的玩家 / AI 黑洞</span></td>
+            <td><span>接触即被卷入</span></td>
+            <td><span>先被拖向你洞口边缘，拉扯感增强</span></td>
+            <td><span>短促吞没音，质量数字跳涨</span></td>
+            <td><span>大额，追吞一次顶吃一排甜品摊</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
-    const holeRim = new THREE.Mesh(
-      new THREE.RingGeometry(0.95, 1.12, 48),
-      new THREE.MeshBasicMaterial({ color: 0xffffff })
-    );
-    holeRim.rotation.x = -Math.PI / 2;
-    holeRim.position.y = -0.005;
+    <div class="grid-3">
+      <div class="card note-card reveal">
+        <h3>堵口规则（太大吃不下）</h3>
+        <p>体积超过洞口的甜品<b>不会坠入</b>，而是卡在洞口外侧；卡住的大蛋糕还会挡住后面能吃的小糖果。硬顶只会浪费走位，应绕路捡小甜食发育，体型够档后再回来整盘清场。</p>
+      </div>
+      <div class="card note-card reveal">
+        <h3>被吞时的反馈</h3>
+        <p>被更大黑洞碰到后先出现<b>拖拽感</b>，自身被拉向对方洞口边缘，随后整体卷入；经典模式数秒后重新生成并继续计分，大逃杀模式直接淘汰、不可复活。</p>
+      </div>
+      <div class="card note-card reveal">
+        <h3>移动本身也有重量感</h3>
+        <p>黑洞拖动时带一点<b>惯性漂移</b>，不是瞬时启停：急转会滑出一小段，掉头需要提前转向；体型越大漂移越明显，走位要留提前量。</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-    hole.add(holeInner, holeRim);
-    hole.position.set(0, 0.02, 0); // 略高于地面防止闪烁(Z-fighting)
-    scene.add(hole);
+<!-- 互动演示 -->
+<section id="demo">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Interactive Test</div>
+      <h2>拖动滑块：看当前洞口能吃什么</h2>
+      <p>绿色 = 现在吞得下；橙色 = 还不够大，先发育。</p>
+    </div>
+    <div class="card demo reveal">
+      <div class="demo-stage">
+        <div class="demo-hole" id="demoHole"></div>
+        <div class="stage-label" id="stageLabel"></div>
+      </div>
+      <div class="demo-controls">
+        <div class="row">
+          <label>洞口大小：<b id="sizeVal">3 / 10 · 出生期</b></label>
+          <input type="range" id="sizeSlider" min="1" max="10" value="3" step="1">
+        </div>
+        <div class="row">
+          <label>累计质量：<b id="massVal">0</b> / 99（点击绿色甜品模拟吞下入洞）</label>
+          <div class="massbar"><div id="massFill"></div></div>
+        </div>
+        <div class="obj-list" id="objList"></div>
+      </div>
+    </div>
+  </div>
+</section>
 
-    // 黑洞状态参数
-    let holeRadius = 1.0;        // 当前实际半径
-    let targetRadius = 1.0;      // 目标半径（用于平滑长大）
-    let score = 0;
-    const moveSpeed = 10;        // 基础移动速度
+<!-- 玩家互吞 -->
+<section id="pvp">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Player vs Player</div>
+      <h2>玩家黑洞互吞规则</h2>
+    </div>
+    <div class="pvp">
+      <div class="card case good reveal">
+        <h3>你比对方大 → 追着吞</h3>
+        <div class="vs">
+          <span class="hole-mini" style="width:26px;height:26px"></span>
+          <span style="color:var(--faint);font-size:12px">vs</span>
+          <span class="hole-mini" style="width:54px;height:54px"></span>
+        </div>
+        <p>接触即可把对方整个吸入，获得大量质量，是中后期拉开差距最快的方式。对方被吞后：经典模式计其出局质量分，大逃杀模式直接淘汰、不可复活。</p>
+      </div>
+      <div class="card case bad reveal">
+        <h3>对方比你大 → 绕开跑</h3>
+        <div class="vs">
+          <span class="hole-mini" style="width:54px;height:54px"></span>
+          <span style="color:var(--faint);font-size:12px">vs</span>
+          <span class="hole-mini" style="width:26px;height:26px"></span>
+        </div>
+        <p>被大黑洞碰到就会被吞掉，前期不要贴身抢食。利用摊位间隙绕行，先在外围捡小甜食发育，不要往地图中央挤。</p>
+      </div>
+      <div class="card case tie reveal">
+        <h3>大小接近 → 互相卡位</h3>
+        <div class="vs">
+          <span class="hole-mini" style="width:40px;height:40px"></span>
+          <span style="color:var(--faint);font-size:12px">vs</span>
+          <span class="hole-mini" style="width:40px;height:40px"></span>
+        </div>
+        <p>谁也吃不掉谁，碰撞只会互相推开。此时优先抢同一片甜品区的甜食，靠多吃一口拉开体型差，再反吞对手。</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-    // ==========================================
-    // 4. 创建几样不同大小的测试物品
-    // ==========================================
-    const items = [];
-    const itemConfigs = [
-      // 小物品（开局就能吞）
-      { name: '小箱子', color: 0xffb74d, size: 0.6, h: 0.6, x: -3, z: -2, score: 1, grow: 0.12 },
-      { name: '小木桩', color: 0xa1887f, size: 0.5, h: 0.8, x: 3, z: -2, score: 1, grow: 0.12 },
-      { name: '小圆球', color: 0xef5350, size: 0.6, h: 0.6, x: 0, z: -4, score: 1, grow: 0.12 },
-      { name: '小罐子', color: 0x4fc3f7, size: 0.7, h: 0.9, x: -4, z: 3, score: 1, grow: 0.15 },
-      // 中物品（需要长大一点才能吞）
-      { name: '中箱子', color: 0xab47bc, size: 1.2, h: 1.2, x: 4, z: 3, score: 3, grow: 0.22 },
-      { name: '长方体', color: 0x26a69a, size: 1.4, h: 1.8, x: 0, z: 6, score: 4, grow: 0.28 },
-      // 大物品（需要把前面都吃掉才能吞）
-      { name: '大建筑', color: 0x78909c, size: 2.0, h: 3.0, x: -7, z: -6, score: 10, grow: 0.4 },
-    ];
+<!-- 硬性规则 -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Hard Limits</div>
+      <h2>其他硬性规则（容易被忽略）</h2>
+    </div>
+    <div class="flat-rules">
+      <div class="fr reveal">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#45d6ff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg></span>
+        <p><b>地图边界：</b>黑洞不能出城，顶到边缘会被挡住，不要在边界浪费走位。</p>
+      </div>
+      <div class="fr reveal">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#45d6ff" stroke-width="2"><path d="M12 3v18M5 8l7-5 7 5"/></svg></span>
+        <p><b>没有血量、技能和武器：</b>唯一对抗手段就是体型差，不存在攻击、回血或加速道具。</p>
+      </div>
+      <div class="fr reveal">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#45d6ff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg></span>
+        <p><b>计时规则：</b>经典模式固定 2 分钟，时间到按质量排名；大逃杀不限时，以最后存活者结束；单人模式 2 分钟尽量吃完 100% 地图。</p>
+      </div>
+      <div class="fr reveal">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#45d6ff" stroke-width="2"><path d="M12 3l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg></span>
+        <p><b>皮肤不加数值：</b>金币解锁的外观、特效只改样子，不改变洞口判定和速度，对战公平。</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-    itemConfigs.forEach(cfg => {
-      const geo = new THREE.BoxGeometry(cfg.size, cfg.h, cfg.size);
-      const mat = new THREE.MeshStandardMaterial({ color: cfg.color });
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(cfg.x, cfg.h / 2, cfg.z); // 底部正好贴地
-      mesh.castShadow = true;
-      scene.add(mesh);
+<!-- 实战要点 -->
+<section id="tips">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Do &amp; Don't</div>
+      <h2>基于吞噬规则的实战要点</h2>
+    </div>
+    <div class="do-dont">
+      <div class="col do reveal">
+        <h3>应该做</h3>
+        <ul>
+          <li><span class="mk">✓</span><span>开局沿摊位连续吞糖果饼干，先把质量条推到第二阶段。</span></li>
+          <li><span class="mk">✓</span><span>同排的可乐、甜甜圈、蛋糕成串吃，路线不折返，效率最高。</span></li>
+          <li><span class="mk">✓</span><span>体型反超对手后立刻追击，一口吞掉拿大额质量。</span></li>
+          <li><span class="mk">✓</span><span>最后 30 秒转向整只蛋糕和冰淇淋车，单笔质量最能冲榜。</span></li>
+        </ul>
+      </div>
+      <div class="col dont reveal">
+        <h3>不要做</h3>
+        <ul>
+          <li><span class="mk">✕</span><span>前期硬啃大蛋糕 / 冰淇淋车：吃不动还卡住移动，白白浪费时间。</span></li>
+          <li><span class="mk">✕</span><span>贴着大黑洞抢食：被碰到直接出局或掉排名。</span></li>
+          <li><span class="mk">✕</span><span>满摊位乱跑捡零散糖果；固定一片甜品区扫荡比漂移更涨质量。</span></li>
+          <li><span class="mk">✕</span><span>忽略单人模式练路线：它是熟悉各阶段甜品体型的最好方式。</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
 
-      items.push({
-        mesh,
-        radius: cfg.size * 0.6,  // 物品占地半径，用于和黑洞比较
-        score: cfg.score,
-        grow: cfg.grow,
-        state: 'idle',           // 'idle' 静止 | 'falling' 正在掉进洞 | 'eaten' 已消除
-        velY: 0                  // 下落速度
-      });
-    });
+<footer>
+  <div class="wrap">
+    <div class="sec-head" style="margin-bottom:6px">
+      <div class="eyebrow">Sources</div>
+      <h2 style="font-size:18px">规则参考来源</h2>
+    </div>
+    <div class="src">
+      <a href="https://www.appireview.com/io.voodoo.holeio">AppiReview — Hole.io 玩法机制与模式规则分析</a>
+      <a href="https://grokipedia.com/page/Hole.io">Grokipedia — Hole.io 模式：Classic / Battle Royale / Solo</a>
+      <a href="https://holegame.io/">HoleGame.io — 基础操作、2 分钟回合与互吞说明</a>
+      <a href="https://www.zgames.io/game/hole-io-game">ZGames.io — 三模式区别与手机版 AI 对手说明</a>
+      <a href="https://bizofgames.com/game/hole-io/">BizofGames — 玩家互吞与皮肤无加成规则</a>
+      <a href="https://en.wikipedia.org/wiki/Hole.io?oldformat=true">Wikipedia — Hole.io：过大物体会卡堵洞口、实时物理与重生规则</a>
+      <a href="https://thegamereview.org/hole-io">The Game Review — 物体坠落音效与物理手感体验描述</a>
+    </div>
+    <p class="foot-note">本页为原版《Hole.io》核心吞噬规则的图文整理；网页克隆版在人数、地图和模式命名上可能略有差异。</p>
+  </div>
+</footer>
 
-    // ==========================================
-    // 5. 输入控制（键盘 + 指针拖拽）
-    // ==========================================
-    const keys = {};
-    window.addEventListener('keydown', e => keys[e.code] = true);
-    window.addEventListener('keyup', e => keys[e.code] = false);
+<script>
+(function(){
+  // ===== 互动演示数据（size=解锁口径，mass=吞入质量）=====
+  var objects = [
+    {name:"糖果 / 棒棒糖", size:1, mass:2},
+    {name:"曲奇饼干 / 马卡龙", size:2, mass:3},
+    {name:"棉花糖 / 冰棍", size:3, mass:4},
+    {name:"罐装可乐 / 巧克力排", size:4, mass:6},
+    {name:"大杯奶茶 / 甜甜圈", size:5, mass:8},
+    {name:"纸杯蛋糕 / 华夫饼", size:6, mass:10},
+    {name:"生日蛋糕 / 千层蛋糕", size:7, mass:14},
+    {name:"婚礼蛋糕 / 冰淇淋车", size:9, mass:22},
+    {name:"比你小的甜品黑洞", size:10, mass:30, pvp:true}
+  ];
+  var eaten = {};
+  var mass = 0;
+  var extra = 0;
+  var slider = document.getElementById("sizeSlider");
+  var list = document.getElementById("objList");
+  var hole = document.getElementById("demoHole");
+  var sizeVal = document.getElementById("sizeVal");
+  var stageLabel = document.getElementById("stageLabel");
+  var massVal = document.getElementById("massVal");
+  var massFill = document.getElementById("massFill");
 
-    // 鼠标/手指拖拽方向向量
-    let pointerDown = false;
-    let dragStart = { x: 0, y: 0 };
-    let dragDir = { x: 0, z: 0 };
-
-    window.addEventListener('pointerdown', e => {
-      pointerDown = true;
-      dragStart = { x: e.clientX, y: e.clientY };
-    });
-    window.addEventListener('pointermove', e => {
-      if (!pointerDown) return;
-      const dx = e.clientX - dragStart.x;
-      const dy = e.clientY - dragStart.y;
-      const len = Math.hypot(dx, dy);
-      if (len > 5) { // 死区防抖
-        dragDir.x = dx / len;
-        dragDir.z = dy / len;
-      }
-    });
-    window.addEventListener('pointerup', () => {
-      pointerDown = false;
-      dragDir = { x: 0, z: 0 };
-    });
-
-    // ==========================================
-    // 6. 游戏主循环（核心操作都在这里）
-    // ==========================================
-    const clock = new THREE.Clock();
-    const infoEl = document.getElementById('info');
-
-    function animate() {
-      requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05); // 防止切后台后 dt 过大
-
-      // --- A. 计算移动方向 ---
-      let moveX = dragDir.x;
-      let moveZ = dragDir.z;
-      if (keys['KeyW'] || keys['ArrowUp']) moveZ -= 1;
-      if (keys['KeyS'] || keys['ArrowDown']) moveZ += 1;
-      if (keys['KeyA'] || keys['ArrowLeft']) moveX -= 1;
-      if (keys['KeyD'] || keys['ArrowRight']) moveX += 1;
-
-      // 归一化，保证斜着走不会变快
-      const moveLen = Math.hypot(moveX, moveZ);
-      if (moveLen > 0) {
-        moveX /= moveLen;
-        moveZ /= moveLen;
-        hole.position.x += moveX * moveSpeed * dt;
-        hole.position.z += moveZ * moveSpeed * dt;
-      }
-
-      // 限制黑洞不走出地面
-      const limit = groundSize / 2 - holeRadius;
-      hole.position.x = Math.max(-limit, Math.min(limit, hole.position.x));
-      hole.position.z = Math.max(-limit, Math.min(limit, hole.position.z));
-
-      // --- B. 平滑更新黑洞大小 ---
-      holeRadius = THREE.MathUtils.lerp(holeRadius, targetRadius, 6 * dt);
-      hole.scale.set(holeRadius, 1, holeRadius);
-
-      // --- C. 检测每个物品的吞噬与掉落 ---
-      let remaining = 0;
-      items.forEach(item => {
-        if (item.state === 'eaten') return;
-        remaining++;
-
-        if (item.state === 'idle') {
-          // 1) 计算物品到黑洞中心的水平距离
-          const dx = hole.position.x - item.mesh.position.x;
-          const dz = hole.position.z - item.mesh.position.z;
-          const dist = Math.hypot(dx, dz);
-
-          // 2) 判断：黑洞比物品大，且物品中心进入洞口内
-          const canEat = holeRadius > item.radius;
-          if (canEat && dist < holeRadius - item.radius * 0.25) {
-            item.state = 'falling';
-          }
-        } else if (item.state === 'falling') {
-          // 3) 掉进洞里：往中心拉近 + 加速下落 + 轻微旋转
-          item.mesh.position.x = THREE.MathUtils.lerp(item.mesh.position.x, hole.position.x, 8 * dt);
-          item.mesh.position.z = THREE.MathUtils.lerp(item.mesh.position.z, hole.position.z, 8 * dt);
-          item.velY += 28 * dt;
-          item.mesh.position.y -= item.velY * dt;
-          item.mesh.rotation.x += 4 * dt;
-          item.mesh.rotation.z += 2 * dt;
-
-          // 4) 掉得足够深后消除，并增加分数和黑洞大小
-          if (item.mesh.position.y < -4) {
-            item.state = 'eaten';
-            scene.remove(item.mesh);
-            score += item.score;
-            targetRadius += item.grow;
-          }
+  function stage(s){
+    if(s<=3) return "出生期 · 先捡糖果小食";
+    if(s<=6) return "成长期 · 可以喝可乐吃甜点";
+    return "巨兽期 · 整只蛋糕都能吞";
+  }
+  function pop(text){
+    var stage = document.querySelector(".demo-stage");
+    var p = document.createElement("span");
+    p.className = "pop";
+    p.textContent = text;
+    p.style.left = (42 + Math.random()*16) + "%";
+    p.style.top = (36 + Math.random()*20) + "%";
+    stage.appendChild(p);
+    setTimeout(function(){ p.remove(); }, 900);
+  }
+  function render(){
+    var s = parseInt(slider.value,10);
+    var d = 40 + s*22 + extra*3;
+    hole.style.width = d+"px";
+    hole.style.height = d+"px";
+    sizeVal.textContent = s+" / 10 · "+(s<=3?"出生期":s<=6?"成长期":"巨兽期");
+    stageLabel.textContent = "当前阶段：" + stage(s);
+    massVal.textContent = mass;
+    massFill.style.width = Math.min(100, mass) + "%";
+    list.innerHTML = "";
+    objects.forEach(function(o, idx){
+      if(eaten[idx]) return;
+      var ok = o.size <= s;
+      var row = document.createElement("div");
+      row.className = "obj " + (ok ? "ok" : "lock");
+      var name = document.createElement("span");
+      name.className = "oname";
+      name.textContent = o.name + (o.pvp ? "（互吞目标）" : "");
+      var state = document.createElement("span");
+      state.className = "ostate";
+      state.textContent = ok ? "点击吞噬 +" + o.mass : "太大 · 锁着";
+      row.appendChild(name);
+      row.appendChild(state);
+      row.addEventListener("click", function(){
+        if(ok){
+          eaten[idx] = true;
+          mass += o.mass;
+          extra += 1;
+          row.classList.add("eaten");
+          pop("+" + o.mass);
+          render();
+        } else {
+          row.classList.add("shake");
+          setTimeout(function(){ row.classList.remove("shake"); }, 380);
         }
       });
-
-      // --- D. 相机平滑跟随，并随黑洞变大自动拉远 ---
-      const camOffsetY = 9 + holeRadius * 4;
-      const camOffsetZ = 9 + holeRadius * 4;
-      const targetCamPos = new THREE.Vector3(
-        hole.position.x,
-        camOffsetY,
-        hole.position.z + camOffsetZ
-      );
-      camera.position.lerp(targetCamPos, 5 * dt);
-      camera.lookAt(hole.position.x, 0, hole.position.z);
-
-      // 更新界面文字
-      infoEl.textContent = `分数: ${score} | 黑洞半径: ${holeRadius.toFixed(2)} | 剩余物品: ${remaining}`;
-
-      renderer.render(scene, camera);
-    }
-
-    // 窗口缩放适配
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      list.appendChild(row);
     });
+  }
+  slider.addEventListener("input", render);
+  render();
 
-    animate();
-  </script>
+  // ===== 滚动显现 =====
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+    });
+  }, {threshold:0.08});
+  document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+})();
+</script>
 </body>
 </html>
