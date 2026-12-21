@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet">
   <style>
-    /* 全局防误触、防高亮、iPad Safari 快速点击适配 */
+    /* 全局防误触、防高亮、iPad Safari 及安卓快速点击适配 */
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -52,7 +52,7 @@
       border-radius: 99px;
     }
 
-    /* 视图切换：严格使用 display 切换，杜绝透明遮罩拦截点击 */
+    /* 视图切换：严格使用 display: none / flex，杜绝透明遮罩 */
     .screen-view {
       display: none;
       width: 100%;
@@ -64,15 +64,15 @@
     }
 
     /* 弹窗遮罩：隐藏时严格 display: none; pointer-events: none; */
+    /* 弹窗遮罩：隐藏时严格 display: none; pointer-events: none;
+       移除 backdrop-filter，彻底避免 iPad Safari 动画模糊残影 */
     .modal-backdrop {
       display: none;
       pointer-events: none;
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(74, 50, 31, 0.55);
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
+      background: rgba(74, 50, 31, 0.58);
       align-items: center;
       justify-content: center;
       padding: 20px;
@@ -82,16 +82,16 @@
       pointer-events: auto;
     }
 
-    /* Toast 提示：始终不阻挡点击 */
+    /* 轻提示 Toast */
     #toast-msg {
       position: fixed;
-      top: 64px;
+      top: 18px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 120;
-      pointer-events: none;
       opacity: 0;
-      transition: opacity 0.22s ease;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
     }
     #toast-msg.show {
       opacity: 1;
@@ -101,11 +101,11 @@
     @keyframes currentPulse {
       0%, 100% {
         transform: scale(1);
-        box-shadow: 0 4px 0 #E06D82, 0 0 0 0 rgba(255, 143, 163, 0.55);
+        box-shadow: 0 3px 0 #E06D82, 0 0 0 0 rgba(255, 143, 163, 0.55);
       }
       50% {
         transform: scale(1.05);
-        box-shadow: 0 4px 0 #E06D82, 0 0 0 7px rgba(255, 143, 163, 0);
+        box-shadow: 0 3px 0 #E06D82, 0 0 0 6px rgba(255, 143, 163, 0);
       }
     }
     .level-current-pulse {
@@ -124,23 +124,22 @@
     /* 立体甜点卡牌 */
     .tile-card {
       position: absolute;
-      border-radius: 14px;
+      border-radius: 12px;
       border: 2px solid #F3DEC5;
       box-shadow:
-        0 5px 0 #E5C8A8,
-        0 8px 14px rgba(139, 94, 52, 0.14);
+        0 4px 0 #E5C8A8,
+        0 7px 12px rgba(139, 94, 52, 0.14);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease, opacity 0.2s ease;
       will-change: transform;
     }
-
     .tile-card.unlocked {
       cursor: pointer;
     }
     .tile-card.unlocked:active {
-      transform: translateY(4px) scale(0.94);
+      transform: translateY(3px) scale(0.94);
       box-shadow:
         0 1px 0 #E5C8A8,
         0 3px 6px rgba(139, 94, 52, 0.12);
@@ -148,12 +147,42 @@
 
     /* 被遮挡卡牌：明显暗化且不可点击 */
     .tile-card.locked {
-      filter: brightness(0.65) saturate(0.72);
+      filter: brightness(0.68) saturate(0.75);
       cursor: not-allowed;
       border-color: #D7C2AA;
       box-shadow:
-        0 4px 0 #BFA68A,
+        0 3px 0 #BFA68A,
         0 5px 10px rgba(90, 60, 30, 0.12);
+    }
+
+    /* 问号暗牌样式 */
+    .tile-card.mystery {
+      filter: brightness(0.84) saturate(0.9);
+      border-color: #D4B499;
+      box-shadow:
+        0 3px 0 #B08E70,
+        0 5px 10px rgba(90, 60, 30, 0.16);
+      color: #8C5E3C;
+      font-weight: 900;
+    }
+
+    /* 刚翻开的暗牌闪光动效 */
+    @keyframes revealFlip {
+      0% { transform: scale(0.88) rotateY(90deg); filter: brightness(1.25); }
+      100% { transform: scale(1) rotateY(0deg); filter: brightness(1); }
+    }
+    .tile-card.revealed-anim {
+      animation: revealFlip 0.26s ease-out;
+    }
+
+    /* 点击卡牌原地缩小淡出（替代跨层飞行动画，彻底杜绝 iPad Safari 底部模糊） */
+    .tile-card.card-exit,
+    .blind-stack-card.card-exit,
+    .holding-card.card-exit {
+      opacity: 0 !important;
+      transform: scale(0.75) !important;
+      transition: opacity 0.1s ease-out, transform 0.1s ease-out !important;
+      pointer-events: none !important;
     }
 
     /* 槽位内卡牌 */
@@ -166,11 +195,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: popIn 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-
     @keyframes popIn {
-      0% { transform: scale(0.6); opacity: 0.4; }
+      0% { transform: scale(0.6); opacity: 0.5; }
+      70% { transform: scale(1.05); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
     }
 
@@ -193,12 +222,59 @@
     .modal-pop {
       animation: modalBounce 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
+
+    /* 侧翼盲叠牌堆卡片（只能抽最顶上一张） */
+    .blind-stack-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .blind-stack-card {
+      position: relative;
+      width: 52px;
+      height: 58px;
+      border-radius: 13px;
+      border: 2px solid #F3DEC5;
+      box-shadow:
+        0 4px 0 #E5C8A8,
+        0 6px 0 #D8B794,
+        0 8px 0 #CCA680,
+        0 10px 14px rgba(139, 94, 52, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .blind-stack-card:active {
+      transform: translateY(3px) scale(0.94);
+    }
+    .blind-stack-badge {
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 99px;
+      background: #8C5E3C;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="flex items-center justify-center">
 
   <!-- 主容器：手机/iPad 竖屏居中卡片 -->
-  <div id="app-shell" class="cream-bg relative w-full max-w-[480px] h-[100dvh] flex flex-col shadow-2xl overflow-hidden border-x border-[#F2DEC6]">
+  <div id="app-shell" class="cream-bg relative w-full max-w-[440px] h-[100dvh] flex flex-col shadow-2xl overflow-hidden border-x border-[#F2DEC6]">
 
     <!-- ==========================================
          视图 1：主页大厅 (#home-screen)
@@ -234,7 +310,7 @@
         </div>
       </div>
 
-      <!-- 中间唯一一套选关面板 (#level-grid) -->
+      <!-- 中间唯一一套 5 列选关面板 (#level-grid) -->
       <div class="flex-1 min-h-0 my-3.5 bg-white/75 border-2 border-[#F2DEC6] rounded-3xl p-3.5 flex flex-col shadow-inner">
         <!-- 双季切换标签 -->
         <div class="grid grid-cols-2 gap-1.5 bg-[#F4E3CE]/90 p-1 rounded-2xl mb-2.5 shrink-0 border border-[#E8CEB2]">
@@ -253,8 +329,8 @@
           </button>
         </div>
 
-        <!-- 唯一选关网格 -->
-        <div id="level-grid" class="soft-scroll grid grid-cols-4 gap-2.5 overflow-y-auto pr-1 pb-2 flex-1 content-start"></div>
+        <!-- 严格唯一的 5 列选关网格 -->
+        <div id="level-grid" class="soft-scroll grid grid-cols-5 gap-2 overflow-y-auto pr-1 pb-2 flex-1 content-start"></div>
       </div>
 
       <!-- 底部主按钮 -->
@@ -272,24 +348,34 @@
     <section id="game-screen" class="screen-view justify-between px-3 py-3 sm:px-4 sm:py-4">
       <!-- 顶部栏 -->
       <header class="flex items-center justify-between gap-2 z-20 shrink-0">
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="btn-go-home" aria-label="返回主页" class="w-10 h-10 rounded-2xl bg-white border-2 border-[#F2DEC6] shadow-[0_3px_0_#E5C8A8] active:translate-y-0.5 flex items-center justify-center text-base">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <button type="button" id="btn-go-home" aria-label="返回主页" class="w-10 h-10 shrink-0 rounded-2xl bg-white border-2 border-[#F2DEC6] shadow-[0_3px_0_#E5C8A8] active:translate-y-0.5 flex items-center justify-center text-base">
             🏠
           </button>
-          <div class="bg-[#FF8FA3] text-white font-bold px-3 py-1.5 rounded-2xl shadow-[0_3px_0_#E06D82] text-sm">
-            第 <span id="level-num">1</span> 关
-          </div>
-          <div class="bg-white/95 border-2 border-[#F2DEC6] text-[#7A5230] font-bold px-2.5 py-1.5 rounded-2xl text-xs sm:text-sm flex items-center gap-1 shadow-sm">
-            <span>🍰</span>
-            <span id="remain-count" class="text-[#E86A82]">24</span>
+          <div class="flex flex-col min-w-0">
+            <div class="flex items-center gap-1.5">
+              <div class="bg-[#FF8FA3] text-white font-bold px-2.5 py-0.5 rounded-xl shadow-[0_2px_0_#E06D82] text-xs sm:text-sm whitespace-nowrap">
+                第 <span id="level-num">1</span> 关
+              </div>
+              <span id="level-tag" class="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-white border border-[#EED5B8] text-[#8C5E3C] truncate">
+                新手平铺
+              </span>
+            </div>
+            <div id="level-name" class="text-[11px] font-bold text-[#9C7654] truncate pl-0.5 mt-0.5">
+              奶油小方盘
+            </div>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="btn-sound" aria-label="切换音效" class="w-10 h-10 rounded-2xl bg-white border-2 border-[#F2DEC6] shadow-[0_3px_0_#E5C8A8] active:translate-y-0.5 flex items-center justify-center text-base text-[#7A5230]">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="bg-white/95 border-2 border-[#F2DEC6] text-[#7A5230] font-bold px-2 py-1.5 rounded-2xl text-xs flex items-center gap-1 shadow-sm">
+            <span>🍰</span>
+            <span id="remain-count" class="text-[#E86A82]">24</span>
+          </div>
+          <button type="button" id="btn-sound" aria-label="切换音效" class="w-9 h-9 rounded-2xl bg-white border-2 border-[#F2DEC6] shadow-[0_3px_0_#E5C8A8] active:translate-y-0.5 flex items-center justify-center text-sm text-[#7A5230]">
             🔊
           </button>
-          <button type="button" id="btn-restart-top" class="px-3 h-10 rounded-2xl bg-[#FFE5B4] border-2 border-[#F2C98A] shadow-[0_3px_0_#DFB06B] active:translate-y-0.5 text-xs font-bold text-[#7A5230]">
+          <button type="button" id="btn-restart-top" class="px-2.5 h-9 rounded-2xl bg-[#FFE5B4] border-2 border-[#F2C98A] shadow-[0_3px_0_#DFB06B] active:translate-y-0.5 text-xs font-bold text-[#7A5230]">
             重开
           </button>
         </div>
@@ -300,10 +386,19 @@
         <div id="board-stage" class="relative w-full h-full"></div>
       </main>
 
+      <!-- 侧翼盲叠牌堆（第15关起及第二季启用） -->
+      <div id="blind-stacks-area" class="w-full flex items-center justify-center gap-6 px-3 py-1 shrink-0" style="display: none;">
+        <div id="blind-stack-left" class="blind-stack-wrap"></div>
+        <div class="text-[11px] font-bold text-[#A67C52] bg-white/80 border border-[#F0D9BE] px-2.5 py-1 rounded-full">
+          侧翼盲叠 · 抽顶牌
+        </div>
+        <div id="blind-stack-right" class="blind-stack-wrap"></div>
+      </div>
+
       <!-- 底部：暂存区 + 7格收集槽 + 道具栏 -->
       <footer class="w-full flex flex-col items-center gap-2 z-20 shrink-0 pb-1">
         <!-- 暂存区（“移出”道具放置处） -->
-        <div id="holding-area" class="w-full min-h-[56px] flex items-center justify-center gap-2 px-2"></div>
+        <div id="holding-area" class="w-full min-h-[54px] flex items-center justify-center gap-2 px-2"></div>
 
         <!-- 7格奶油木质收集槽 -->
         <div class="w-full bg-[#E8C59B] p-2 rounded-2xl border-2 border-[#CFA372] shadow-[0_5px_0_#B88A58,inset_0_2px_4px_rgba(120,75,30,0.2)]">
@@ -365,12 +460,12 @@
     <!-- 失败弹窗 (#lose-modal) -->
     <div id="lose-modal" class="modal-backdrop">
       <div class="modal-pop w-full max-w-[330px] bg-[#FFFDF8] rounded-3xl border-4 border-[#F3D7B6] p-6 text-center shadow-2xl">
-        <div class="text-5xl mb-2">🥺</div>
+        <div class="text-5xl mb-2">😿</div>
         <h2 class="text-2xl font-black text-[#6E472B] mb-1">槽位已满</h2>
-        <p class="text-sm text-[#9C7654] mb-5">收集槽 7 格已满，再试一次吧~</p>
+        <p class="text-sm text-[#9C7654] mb-5">差一点就消除啦，调整一下顺序再试试~</p>
         <div class="flex flex-col gap-2.5">
           <button type="button" id="btn-lose-retry" class="w-full py-3 rounded-2xl bg-[#FF8FA3] border-2 border-[#F27289] shadow-[0_4px_0_#D95B72] active:translate-y-0.5 text-white font-bold text-base">
-            重新挑战
+            再试一次
           </button>
           <button type="button" id="btn-lose-home" class="w-full py-2.5 rounded-2xl bg-[#F5E6D3] border-2 border-[#E2C8A8] active:translate-y-0.5 text-[#7A5230] font-bold text-sm">
             返回主页
@@ -382,672 +477,1002 @@
   </div>
 
   <script>
-    /**
-     * 奶油甜点消消卡 - 稳定修复版
-     * 1. 无任何重复 ID（唯一 #level-grid）
-     * 2. 所有视图与弹窗严格 display: none / display: flex 切换
-     * 3. 全部 localStorage 操作均包裹在 try/catch 内
-     * 4. 统一使用标准 click 事件适配 iPad Safari / Android 触控
-     */
-    const TOTAL_LEVELS = 40;
-    const STORAGE_KEY = 'cream_dessert_match_v2';
+    (function () {
+      'use strict';
 
-    const DESSERT_TYPES = [
-      // 第一季 1-20关 基础奶油
-      { id: 'shortcake',  emoji: '🍰', tint: '#FFF0F3' },
-      { id: 'cupcake',    emoji: '🧁', tint: '#FDF0FF' },
-      { id: 'cookie',     emoji: '🍪', tint: '#FAF3E8' },
-      { id: 'strawberry', emoji: '🍓', tint: '#FFF1F2' },
-      { id: 'cherry',     emoji: '🍒', tint: '#FFEFF2' },
-      { id: 'dango',      emoji: '🍡', tint: '#F2FBF5' },
-      { id: 'boba',       emoji: '🧋', tint: '#F7EFE6' },
-      { id: 'candy',      emoji: '🍬', tint: '#F3F0FF' },
-      // 第二季 21-25关 新增：巧克力、冰淇淋
-      { id: 'chocolate',  emoji: '🍫', tint: '#EFE2D6' },
-      { id: 'softserve',  emoji: '🍦', tint: '#F0F9FF' },
-      // 第二季 26-30关 新增：甜甜圈、布丁
-      { id: 'donut',      emoji: '🍩', tint: '#FFF4E6' },
-      { id: 'pudding',    emoji: '🍮', tint: '#FFFBEB' },
-      // 第二季 31-40关 新增：刨冰、牛角包
-      { id: 'shavedice',  emoji: '🍧', tint: '#EAF8FF' },
-      { id: 'croissant',  emoji: '🥐', tint: '#FFF7ED' }
-    ];
+      // ==========================================
+      // 常量配置：40关 & 14种甜点
+      // ==========================================
+      const STORAGE_KEY = 'cream_dessert_match_v4';
+      const TOTAL_LEVELS = 40;
 
-    const UNLOCK_TOASTS = {
-      21: '🎉 解锁新甜点：🍫 巧克力 & 🍦 甜筒冰淇淋！',
-      26: '🎉 解锁新甜点：🍩 草莓甜甜圈 & 🍮 焦糖布丁！',
-      31: '🎉 解锁新甜点：🍧 刨冰圣代 & 🥐 金黄牛角包！'
-    };
+      // 前8种为基础奶油甜点（第一季），后6种为第二季逐步解锁
+      const DESSERT_TYPES = [
+        { id: 'cake', emoji: '🍰', tint: '#FFF5F7' },
+        { id: 'cupcake', emoji: '🧁', tint: '#FFF9EB' },
+        { id: 'cookie', emoji: '🍪', tint: '#FDF6EC' },
+        { id: 'strawberry', emoji: '🍓', tint: '#FFF0F3' },
+        { id: 'cherry', emoji: '🍒', tint: '#FDF2F4' },
+        { id: 'dango', emoji: '🍡', tint: '#F4FBF5' },
+        { id: 'boba', emoji: '🧋', tint: '#F8F2EC' },
+        { id: 'candy', emoji: '🍬', tint: '#F5F3FF' },
+        // 第二季 21-25 解锁
+        { id: 'chocolate', emoji: '🍫', tint: '#F3EAE4' },
+        { id: 'icecream', emoji: '🍦', tint: '#F0F9FF' },
+        // 第二季 26-30 解锁
+        { id: 'donut', emoji: '🍩', tint: '#FFF4F7' },
+        { id: 'pudding', emoji: '🍮', tint: '#FFFBE6' },
+        // 第二季 31-40 解锁
+        { id: 'shavedice', emoji: '🍧', tint: '#EEF9FF' },
+        { id: 'croissant', emoji: '🥐', tint: '#FDF6E7' }
+      ];
 
-    // 安全的 localStorage 读写
-    function loadProgress() {
-      try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return {
-            maxUnlocked: Math.min(TOTAL_LEVELS, Math.max(1, Number(parsed.maxUnlocked) || 1)),
-            stars: parsed.stars && typeof parsed.stars === 'object' ? parsed.stars : {}
-          };
-        }
-      } catch (e) {}
-      return { maxUnlocked: 1, stars: {} };
-    }
-
-    function saveProgress() {
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-      } catch (e) {}
-    }
-
-    let progress = loadProgress();
-    let currentHomeSeason = progress.maxUnlocked >= 21 ? 2 : 1;
-
-    // 轻柔 Web Audio 合成音效
-    class SoundFX {
-      constructor() {
-        this.ctx = null;
-        this.muted = false;
-      }
-      init() {
-        try {
-          if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) this.ctx = new AudioCtx();
-          }
-          if (this.ctx && this.ctx.state === 'suspended') {
-            this.ctx.resume().catch(() => {});
-          }
-        } catch (e) {}
-      }
-      playTap() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        try {
-          const now = this.ctx.currentTime;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
-          gain.gain.setValueAtTime(0.15, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.09);
-        } catch (e) {}
-      }
-      playMatch(combo) {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        try {
-          const now = this.ctx.currentTime;
-          const base = 523.25 * Math.min(1.4, 1 + (combo - 1) * 0.06);
-          [base, base * 1.25, base * 1.5].forEach((freq, i) => {
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, now + i * 0.05);
-            gain.gain.setValueAtTime(0.16, now + i * 0.05);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.22);
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start(now + i * 0.05);
-            osc.stop(now + i * 0.05 + 0.24);
-          });
-        } catch (e) {}
-      }
-      playWin() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
-        try {
-          const now = this.ctx.currentTime;
-          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, now + i * 0.09);
-            gain.gain.setValueAtTime(0.18, now + i * 0.09);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.3);
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start(now + i * 0.09);
-            osc.stop(now + i * 0.09 + 0.32);
-          });
-        } catch (e) {}
-      }
-    }
-    const sfx = new SoundFX();
-
-    // DOM 引用
-    const homeScreen = document.getElementById('home-screen');
-    const gameScreen = document.getElementById('game-screen');
-    const winModal = document.getElementById('win-modal');
-    const loseModal = document.getElementById('lose-modal');
-    const levelGrid = document.getElementById('level-grid');
-    const boardStage = document.getElementById('board-stage');
-    const trayGrid = document.getElementById('tray-grid');
-    const holdingArea = document.getElementById('holding-area');
-    const toastEl = document.getElementById('toast-msg');
-
-    // 游戏状态
-    const state = {
-      level: 1,
-      cards: [],
-      tray: [],
-      holding: [],
-      history: [],
-      combo: 0,
-      powerups: { undo: 1, remove: 1, shuffle: 1 },
-      usedPowerupsCount: 0,
-      isAnimating: false,
-      cardW: 52,
-      cardH: 60
-    };
-
-    let toastTimer = null;
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastEl.classList.remove('show');
-      }, 1700);
-    }
-
-    function hideAllModals() {
-      winModal.classList.remove('active');
-      loseModal.classList.remove('active');
-    }
-
-    function syncSoundUI() {
-      document.getElementById('btn-sound').textContent = sfx.muted ? '🔇' : '🔊';
-      document.getElementById('btn-home-sound').textContent = sfx.muted ? '🔇 音效关' : '🔊 音效开';
-    }
-
-    function toggleSound() {
-      sfx.muted = !sfx.muted;
-      syncSoundUI();
-      showToast(sfx.muted ? '已静音' : '已开启音效');
-    }
-
-    function renderHomeScreen() {
-      const completed = Object.keys(progress.stars).filter(k => progress.stars[k] > 0).length;
-      const totalStars = Object.values(progress.stars).reduce((a, b) => a + (Number(b) || 0), 0);
-
-      document.getElementById('home-progress-text').textContent = `已通关 ${completed} / ${TOTAL_LEVELS} 关`;
-      document.getElementById('home-stars-text').textContent = totalStars;
-      document.getElementById('home-progress-bar').style.width = `${(completed / TOTAL_LEVELS) * 100}%`;
-      document.getElementById('btn-continue-text').textContent =
-        completed >= TOTAL_LEVELS ? `重温第 ${TOTAL_LEVELS} 关` : `继续挑战 第 ${progress.maxUnlocked} 关`;
-
-      const tab1 = document.getElementById('tab-season-1');
-      const tab2 = document.getElementById('tab-season-2');
-      const subtitle = document.getElementById('season-subtitle');
-
-      if (currentHomeSeason === 1) {
-        tab1.className = 'py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all bg-white text-[#7A5230] shadow-sm';
-        tab2.className = 'py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all text-[#9C7654]';
-        subtitle.textContent = '🍰 基础奶油（1-20关）';
-      } else {
-        tab2.className = 'py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all bg-white text-[#6B3E26] shadow-sm';
-        tab1.className = 'py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all text-[#9C7654]';
-        subtitle.textContent = '🍫 巧冰派对（21-40关）';
-      }
-
-      levelGrid.innerHTML = '';
-      const start = currentHomeSeason === 1 ? 1 : 21;
-      const end = currentHomeSeason === 1 ? 20 : 40;
-
-      for (let i = start; i <= end; i++) {
-        const stars = progress.stars[i] || 0;
-        const unlocked = i <= progress.maxUnlocked;
-        const isCurrent = i === progress.maxUnlocked && stars === 0;
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'relative aspect-square rounded-2xl flex flex-col items-center justify-center font-bold transition-transform active:scale-95 border-2';
-
-        if (!unlocked) {
-          btn.disabled = true;
-          btn.className += ' bg-[#EFE2D3] border-[#DECBB7] text-[#B49B82] cursor-not-allowed';
-          btn.innerHTML = `<span class="text-lg">🔒</span><span class="text-[11px] opacity-80">${i}</span>`;
-        } else if (isCurrent) {
-          btn.className += ' bg-[#FF8FA3] border-[#F27289] text-white level-current-pulse';
-          btn.innerHTML = `<span class="text-lg font-black leading-none">${i}</span><span class="text-[10px] mt-0.5 bg-white/25 px-1.5 rounded-full">当前</span>`;
-          btn.addEventListener('click', () => openLevel(i));
-        } else if (stars > 0) {
-          btn.className += ' bg-[#FFFDF8] border-[#F2D3A0] text-[#7A5230] shadow-[0_3px_0_#E2C18C]';
-          btn.innerHTML = `<span class="text-lg font-black leading-none">${i}</span><span class="text-[10px] mt-0.5">${'⭐'.repeat(stars)}</span>`;
-          btn.addEventListener('click', () => openLevel(i));
-        } else {
-          btn.className += ' bg-white border-[#F2DEC6] text-[#7A5230] shadow-[0_3px_0_#E5C8A8]';
-          btn.innerHTML = `<span class="text-lg font-black leading-none">${i}</span>`;
-          btn.addEventListener('click', () => openLevel(i));
-        }
-
-        levelGrid.appendChild(btn);
-      }
-    }
-
-    function showHomeScreen() {
-      hideAllModals();
-      gameScreen.classList.remove('active');
-      homeScreen.classList.add('active');
-      renderHomeScreen();
-    }
-
-    function openLevel(level) {
-      sfx.playTap();
-      hideAllModals();
-      homeScreen.classList.remove('active');
-      gameScreen.classList.add('active');
-      startLevel(level);
-    }
-
-    // 生成保证为 3 的倍数的叠牌布局
-    function generateLevelLayout(level) {
-      const pos = [];
-      if (level === 1) {
-        for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) pos.push({ layer: 0, gx: c * 1.12, gy: r * 1.12 });
-        for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) pos.push({ layer: 1, gx: 0.56 + c * 1.12, gy: 0.28 + r * 1.04 });
-        pos.push({ layer: 2, gx: 1.12, gy: 1.32 }, { layer: 2, gx: 2.24, gy: 1.32 }, { layer: 2, gx: 1.68, gy: 0.35 });
-      } else if (level <= 3) {
-        for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) pos.push({ layer: 0, gx: c * 1.1, gy: r * 1.08 });
-        for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) pos.push({ layer: 1, gx: 0.55 + c * 1.1, gy: r * 1.08 });
-        for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) pos.push({ layer: 2, gx: c * 1.1, gy: 0.54 + r * 1.62 });
-      } else {
-        const totalCards = level <= 20
-          ? Math.min(66, 39 + Math.floor(level / 2) * 3)
-          : Math.min(78, 60 + Math.floor((level - 20) / 3) * 3);
-
-        const layers = [
-          () => { const a = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) a.push({ layer: 0, gx: c * 1.04, gy: r * 1.06 }); return a; },
-          () => { const a = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) a.push({ layer: 1, gx: 0.52 + c * 1.04, gy: r * 1.06 }); return a; },
-          () => { const a = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) a.push({ layer: 2, gx: 0.52 + c * 1.04, gy: 0.53 + r * 1.06 }); return a; },
-          () => { const a = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) a.push({ layer: 3, gx: 1.04 + c * 1.04, gy: 0.53 + r * 1.06 }); return a; },
-          () => [
-            { layer: 4, gx: 1.56, gy: 1.06 }, { layer: 4, gx: 2.6, gy: 1.06 },
-            { layer: 4, gx: 1.56, gy: 2.12 }, { layer: 4, gx: 2.6, gy: 2.12 },
-            { layer: 4, gx: 2.08, gy: 1.59 },
-            { layer: 5, gx: 1.66, gy: 1.18 }, { layer: 5, gx: 2.5, gy: 1.18 },
-            { layer: 5, gx: 1.66, gy: 2.0 },  { layer: 5, gx: 2.5, gy: 2.0 }
-          ],
-          () => {
-            const a = [];
-            for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) a.push({ layer: 6, gx: 0.52 + c * 1.04, gy: 1.06 + r * 1.06 });
-            a.push({ layer: 7, gx: 1.04, gy: 1.59 }, { layer: 7, gx: 2.08, gy: 1.59 }, { layer: 7, gx: 3.12, gy: 1.59 }, { layer: 8, gx: 2.08, gy: 1.59 });
-            return a;
-          }
-        ];
-        for (const fn of layers) pos.push(...fn());
-        pos.length = totalCards;
-      }
-      return pos;
-    }
-
-    function updateOcclusion() {
-      const active = state.cards.filter(c => !c.removed);
-      active.forEach(card => {
-        card.locked = active.some(other =>
-          other.uid !== card.uid &&
-          other.layer > card.layer &&
-          Math.abs(other.gx - card.gx) < 0.85 &&
-          Math.abs(other.gy - card.gy) < 0.85
-        );
-      });
-    }
-
-    function startLevel(level) {
-      state.level = level;
-      state.tray = [];
-      state.holding = [];
-      state.history = [];
-      state.combo = 0;
-      state.usedPowerupsCount = 0;
-      state.isAnimating = false;
-      state.powerups = { undo: 1, remove: 1, shuffle: 1 };
-
-      const layout = generateLevelLayout(level);
-      const triples = layout.length / 3;
-
-      let typeLimit = 6;
-      if (level <= 3) typeLimit = 6;
-      else if (level <= 20) typeLimit = 8;
-      else if (level <= 25) typeLimit = 10;
-      else if (level <= 30) typeLimit = 12;
-      else typeLimit = DESSERT_TYPES.length;
-
-      const available = DESSERT_TYPES.slice(0, typeLimit);
-      const pool = [];
-      for (let i = 0; i < triples; i++) {
-        const t = available[i % available.length];
-        pool.push(t, t, t);
-      }
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
-
-      state.cards = layout.map((p, idx) => ({
-        uid: `c_${idx}_${Date.now()}`,
-        type: pool[idx],
-        layer: p.layer,
-        gx: p.gx,
-        gy: p.gy,
-        removed: false,
-        locked: false
-      }));
-
-      updateOcclusion();
-      renderAll();
-
-      if (UNLOCK_TOASTS[level]) {
-        setTimeout(() => showToast(UNLOCK_TOASTS[level]), 250);
-      }
-    }
-
-    function computeBoardMetrics() {
-      const rect = boardStage.getBoundingClientRect();
-      if (!state.cards.length || !rect.width) return { offsetX: 0, offsetY: 0 };
-
-      let maxGx = 0, maxGy = 0;
-      state.cards.forEach(c => {
-        if (c.gx > maxGx) maxGx = c.gx;
-        if (c.gy > maxGy) maxGy = c.gy;
-      });
-
-      let cardW = Math.min(Math.floor((rect.width - 12) / (maxGx + 1.1)), Math.floor((rect.height - 12) / (maxGy + 1.15) / 1.14), 66);
-      cardW = Math.max(cardW, 42);
-      const cardH = Math.floor(cardW * 1.14);
-
-      state.cardW = cardW;
-      state.cardH = cardH;
-      return {
-        offsetX: Math.max(4, (rect.width - (maxGx + 1) * cardW) / 2),
-        offsetY: Math.max(4, (rect.height - (maxGy + 1) * cardH) / 2)
+      const UNLOCK_TOASTS = {
+        21: '🎉 解锁新甜点：🍫 巧克力 & 🍦 甜筒冰淇淋！',
+        26: '🎉 解锁新甜点：🍩 甜甜圈 & 🍮 布丁 + 更多❓暗牌！',
+        31: '🎉 解锁新甜点：🍧 刨冰圣代 & 🥐 牛角包（全14种）！'
       };
-    }
 
-    function renderBoard() {
-      const { offsetX, offsetY } = computeBoardMetrics();
-      boardStage.innerHTML = '';
+      // 40关完整配置（大幅提升牌量，total 为目标总牌数，必为 3 的倍数）
+      const LEVEL_META = [
+        null,
+        // Season 1: Levels 1-4 (24-36 tiles, 3-5 base desserts)
+        { name: '奶油小方盘', tag: '新手平铺', total: 24, types: 3, mystery: 0, sideStack: 0, kind: 'normal' },
+        { name: '草莓双子星', tag: '双小堆', total: 27, types: 4, mystery: 0, sideStack: 0, kind: 'normal' },
+        { name: '居中甜点盒', tag: '居中方块', total: 30, types: 4, mystery: 0, sideStack: 0, kind: 'normal' },
+        { name: '双层曲奇碟', tag: '双层平铺', total: 36, types: 5, mystery: 0, sideStack: 0, kind: 'chill' },
 
-      const sorted = state.cards
-        .filter(c => !c.removed)
-        .sort((a, b) => a.layer - b.layer || a.gy - b.gy);
+        // Season 1: Levels 5-10 (45-66 tiles, 5-7 base desserts)
+        { name: '阶梯小金字塔', tag: '金字塔', total: 45, types: 5, mystery: 0, sideStack: 0, kind: 'normal' },
+        { name: '奶油十字架', tag: '十字阵', total: 48, types: 5, mystery: 0, sideStack: 0, kind: 'normal' },
+        { name: '双排长条派', tag: '双排长条', total: 51, types: 6, mystery: 0, sideStack: 0, kind: 'normal' },
+        { name: '三层甜心塔', tag: '阶梯塔', total: 54, types: 6, mystery: 0, sideStack: 0, kind: 'normal' },
+        { name: '中空回字糕', tag: '中空回字', total: 60, types: 7, mystery: 0, sideStack: 0, kind: 'normal' },
+        { name: '四层中心塔', tag: '小Boss', total: 66, types: 7, mystery: 0, sideStack: 0, kind: 'boss' },
 
-      sorted.forEach(card => {
-        const el = document.createElement('button');
-        el.type = 'button';
-        el.className = `tile-card ${card.locked ? 'locked' : 'unlocked'}`;
-        el.style.width = `${state.cardW - 3}px`;
-        el.style.height = `${state.cardH - 3}px`;
-        el.style.left = `${offsetX + card.gx * state.cardW}px`;
-        el.style.top = `${offsetY + card.gy * state.cardH - card.layer * 2}px`;
-        el.style.zIndex = String(10 + card.layer * 10);
-        el.style.background = `linear-gradient(180deg, #FFFFFF 0%, ${card.type.tint} 100%)`;
-        el.innerHTML = `<span style="font-size:${Math.floor(state.cardW * 0.54)}px; line-height:1;">${card.type.emoji}</span>`;
+        // Season 1: Levels 11-14 (60-78 tiles, all 8 base desserts)
+        { name: '铺开解压盘', tag: '爽关', total: 60, types: 8, mystery: 0, sideStack: 0, kind: 'chill' },
+        { name: '斜线楼梯阵', tag: '斜楼梯', total: 66, types: 8, mystery: 0, sideStack: 0, kind: 'normal' },
+        { name: '奶油小风车', tag: '十字风车', total: 72, types: 8, mystery: 0, sideStack: 0, kind: 'normal' },
+        { name: '品字三高塔', tag: '三塔阵', total: 78, types: 8, mystery: 0, sideStack: 0, kind: 'normal' },
 
-        if (!card.locked) {
-          el.addEventListener('click', () => onBoardCardClick(card));
+        // Season 1: Levels 15-20 (78-96 tiles, all 8 base desserts + side blind stacks 6-12 each)
+        { name: '交错沙漏盘', tag: '沙漏盲叠', total: 78, types: 8, mystery: 0, sideStack: 6, kind: 'normal' },
+        { name: '双高塔对峙', tag: '双塔盲叠', total: 81, types: 8, mystery: 0, sideStack: 6, kind: 'normal' },
+        { name: '波浪缓冲带', tag: '爽关盲叠', total: 84, types: 8, mystery: 0, sideStack: 6, kind: 'chill' },
+        { name: '甜心多层阵', tag: '心形多层', total: 87, types: 8, mystery: 0, sideStack: 9, kind: 'normal' },
+        { name: '奶油螺旋堡', tag: '错位高塔', total: 90, types: 8, mystery: 0, sideStack: 9, kind: 'normal' },
+        { name: '奶油季终塔', tag: '季终Boss', total: 96, types: 8, mystery: 0.25, sideStack: 12, kind: 'boss' },
+
+        // Season 2: Levels 21-25 (84-102 tiles, 10 desserts, side blind stacks 9-12, mystery 30%-40%)
+        { name: '可可双塔初见', tag: '双塔暗牌', total: 84, types: 10, mystery: 0.30, sideStack: 9, kind: 'normal' },
+        { name: '冰爽巧酥盘', tag: '爽关盲叠', total: 87, types: 10, mystery: 0.30, sideStack: 9, kind: 'chill' },
+        { name: '双塔窄缝阵', tag: '错位暗牌', total: 93, types: 10, mystery: 0.35, sideStack: 9, kind: 'normal' },
+        { name: '叠层巧克力砖', tag: '高塔盲叠', total: 96, types: 10, mystery: 0.38, sideStack: 12, kind: 'normal' },
+        { name: '黑巧熔岩塔', tag: 'Boss', total: 102, types: 10, mystery: 0.40, sideStack: 12, kind: 'boss' },
+
+        // Season 2: Levels 26-30 (96-114 tiles, 12 desserts, side blind stacks 12-15, mystery 40%-50%)
+        { name: '甜甜圈初环', tag: '中空环形', total: 96, types: 12, mystery: 0.40, sideStack: 12, kind: 'normal' },
+        { name: '布丁风车爽局', tag: '十字风车', total: 99, types: 12, mystery: 0.40, sideStack: 12, kind: 'chill' },
+        { name: '双层中空圈', tag: '双环暗牌', total: 105, types: 12, mystery: 0.45, sideStack: 12, kind: 'normal' },
+        { name: '十字暗影风车', tag: '风车暗牌', total: 108, types: 12, mystery: 0.48, sideStack: 15, kind: 'normal' },
+        { name: '焦糖暗环堡', tag: 'Boss', total: 114, types: 12, mystery: 0.50, sideStack: 15, kind: 'boss' },
+
+        // Season 2: Levels 31-40 (111-138 tiles, all 14 desserts, side blind stacks 12-18, mystery 45%-65%)
+        { name: '甜筒倒三角', tag: '倒三角', total: 111, types: 14, mystery: 0.45, sideStack: 12, kind: 'normal' },
+        { name: '刨冰大放送', tag: '爽关盲叠', total: 114, types: 14, mystery: 0.45, sideStack: 12, kind: 'chill' },
+        { name: '尖顶冰山阵', tag: '尖顶金字塔', total: 117, types: 14, mystery: 0.48, sideStack: 15, kind: 'normal' },
+        { name: '牛角冰峰叠', tag: '错位暗牌', total: 120, types: 14, mystery: 0.50, sideStack: 15, kind: 'normal' },
+        { name: '圣代冰晶塔', tag: 'Boss', total: 123, types: 14, mystery: 0.55, sideStack: 15, kind: 'boss' },
+        { name: '海浪暗牌湾', tag: '波浪孤岛', total: 126, types: 14, mystery: 0.55, sideStack: 15, kind: 'normal' },
+        { name: '甜心迷宫阵', tag: '心形迷宫', total: 129, types: 14, mystery: 0.58, sideStack: 15, kind: 'normal' },
+        { name: '孤岛环绕盘', tag: '迷宫孤岛', total: 132, types: 14, mystery: 0.60, sideStack: 18, kind: 'normal' },
+        { name: '巧冰双心殿', tag: '多层心阵', total: 135, types: 14, mystery: 0.62, sideStack: 18, kind: 'normal' },
+        { name: '总决赛盛宴塔', tag: '总Boss', total: 138, types: 14, mystery: 0.65, sideStack: 18, kind: 'boss' }
+      ];
+
+      // ==========================================
+      // 安全的 localStorage 读写 + 内存回退
+      // ==========================================
+      let memoryFallback = { maxUnlocked: 1, stars: {} };
+
+      function loadProgress() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              maxUnlocked: Math.min(TOTAL_LEVELS, Math.max(1, Number(parsed.maxUnlocked) || 1)),
+              stars: parsed.stars && typeof parsed.stars === 'object' ? parsed.stars : {}
+            };
+          }
+        } catch (e) {
+          // 沙盒 iframe 或 iPad 本地文件限制时回退到内存
+        }
+        return { maxUnlocked: memoryFallback.maxUnlocked, stars: Object.assign({}, memoryFallback.stars) };
+      }
+
+      function saveProgress() {
+        memoryFallback = { maxUnlocked: progress.maxUnlocked, stars: Object.assign({}, progress.stars) };
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+        } catch (e) {
+          // 忽略写入限制
+        }
+      }
+
+      let progress = loadProgress();
+      let currentHomeSeason = progress.maxUnlocked >= 21 ? 2 : 1;
+
+      // ==========================================
+      // 轻柔 Web Audio 合成音效
+      // ==========================================
+      class SoundFX {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+        init() {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(function () {});
+            }
+          } catch (e) {}
+        }
+        playTone(freqStart, freqEnd, duration, type, volume, delay) {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+          try {
+            const now = this.ctx.currentTime + (delay || 0);
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freqStart, now);
+            if (freqEnd !== freqStart) {
+              osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+            }
+            gain.gain.setValueAtTime(volume || 0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+          } catch (e) {}
+        }
+        playTap() {
+          this.playTone(520, 760, 0.08, 'sine', 0.14, 0);
+        }
+        playUndo() {
+          this.playTone(460, 340, 0.10, 'sine', 0.12, 0);
+        }
+        playShuffle() {
+          [420, 560, 490, 680].forEach((f, i) => {
+            this.playTone(f, f * 1.05, 0.07, 'triangle', 0.11, i * 0.045);
+          });
+        }
+        playMatch(combo) {
+          const base = 523.25 * Math.min(1.4, 1 + (combo - 1) * 0.06);
+          this.playTone(base, base, 0.18, 'triangle', 0.14, 0);
+          this.playTone(base * 1.25, base * 1.25, 0.18, 'triangle', 0.14, 0.05);
+          this.playTone(base * 1.5, base * 1.5, 0.22, 'triangle', 0.15, 0.10);
+        }
+        playWin() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            this.playTone(f, f, 0.28, 'triangle', 0.16, i * 0.09);
+          });
+        }
+        playLose() {
+          [392, 349.23, 311.13, 261.63].forEach((f, i) => {
+            this.playTone(f, f * 0.96, 0.22, 'sine', 0.13, i * 0.10);
+          });
+        }
+      }
+      const sfx = new SoundFX();
+
+      // ==========================================
+      // 全局状态与 DOM 引用
+      // ==========================================
+      let homeScreen, gameScreen, winModal, loseModal, levelGrid, boardStage, trayGrid, holdingArea;
+      let blindStacksArea, blindStackLeftEl, blindStackRightEl, toastEl;
+
+      const state = {
+        level: 1,
+        cards: [],
+        blindStacks: [[], []],
+        tray: [],
+        holding: [],
+        history: [],
+        combo: 0,
+        powerups: { undo: 1, remove: 1, shuffle: 1 },
+        usedPowerupsCount: 0,
+        isAnimating: false,
+        cardW: 50,
+        cardH: 57
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2000);
+      }
+
+      function hideAllModals() {
+        winModal.classList.remove('active');
+        loseModal.classList.remove('active');
+      }
+
+      function syncSoundUI() {
+        document.getElementById('btn-sound').textContent = sfx.muted ? '🔇' : '🔊';
+        document.getElementById('btn-home-sound').textContent = sfx.muted ? '🔇 音效关' : '🔊 音效开';
+      }
+
+      function toggleSound() {
+        sfx.muted = !sfx.muted;
+        syncSoundUI();
+        showToast(sfx.muted ? '已静音' : '已开启音效');
+      }
+
+      // ==========================================
+      // 主页渲染（严格填充唯一 5 列 #level-grid）
+      // ==========================================
+      function renderHome() {
+        const completed = Object.keys(progress.stars).filter(function (k) {
+          return Number(progress.stars[k]) > 0;
+        }).length;
+        const totalStars = Object.values(progress.stars).reduce(function (a, b) {
+          return a + (Number(b) || 0);
+        }, 0);
+
+        document.getElementById('home-progress-text').textContent = '已通关 ' + completed + ' / ' + TOTAL_LEVELS + ' 关';
+        document.getElementById('home-stars-text').textContent = String(totalStars);
+        document.getElementById('home-progress-bar').style.width = ((completed / TOTAL_LEVELS) * 100) + '%';
+        document.getElementById('btn-continue-text').textContent =
+          completed >= TOTAL_LEVELS ? ('重温第 ' + TOTAL_LEVELS + ' 关') : ('继续挑战 第 ' + progress.maxUnlocked + ' 关');
+
+        const tab1 = document.getElementById('tab-season-1');
+        const tab2 = document.getElementById('tab-season-2');
+        const subtitle = document.getElementById('season-subtitle');
+
+        if (currentHomeSeason === 1) {
+          tab1.className = 'py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all bg-white text-[#7A5230] shadow-sm';
+          tab2.className = 'py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all text-[#9C7654]';
+          subtitle.textContent = '🍰 基础奶油（1-20关）';
         } else {
-          el.disabled = true;
+          tab2.className = 'py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all bg-white text-[#6B3E26] shadow-sm';
+          tab1.className = 'py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all text-[#9C7654]';
+          subtitle.textContent = '🍫 巧冰派对（21-40关）';
         }
-        boardStage.appendChild(el);
-      });
-    }
 
-    function renderTray() {
-      const slots = trayGrid.querySelectorAll('.tray-slot');
-      slots.forEach((slot, idx) => {
-        slot.innerHTML = '';
-        const item = state.tray[idx];
-        if (item) {
-          const el = document.createElement('div');
-          el.className = 'tray-card';
-          el.style.background = `linear-gradient(180deg, #FFFFFF 0%, ${item.type.tint} 100%)`;
-          el.innerHTML = `<span class="text-2xl sm:text-3xl leading-none">${item.type.emoji}</span>`;
-          slot.appendChild(el);
+        levelGrid.innerHTML = '';
+        const start = currentHomeSeason === 1 ? 1 : 21;
+        const end = currentHomeSeason === 1 ? 20 : 40;
+
+        for (let i = start; i <= end; i++) {
+          const stars = Number(progress.stars[i]) || 0;
+          const unlocked = i === 1 || i <= progress.maxUnlocked;
+          const isCurrent = i === progress.maxUnlocked && stars === 0;
+          const meta = LEVEL_META[i];
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'relative aspect-square rounded-2xl flex flex-col items-center justify-center font-bold transition-transform active:scale-95 border-2';
+
+          if (!unlocked) {
+            btn.disabled = true;
+            btn.className += ' bg-[#EFE2D3] border-[#DECBB7] text-[#B49B82] cursor-not-allowed';
+            btn.innerHTML = '<span class="text-sm leading-none">🔒</span><span class="text-[10px] mt-0.5 opacity-80">' + i + '</span>';
+          } else if (isCurrent) {
+            btn.className += ' bg-[#FF8FA3] border-[#F27289] text-white level-current-pulse';
+            btn.innerHTML = '<span class="text-base font-black leading-none">' + i + '</span><span class="text-[9px] mt-0.5 bg-white/25 px-1 rounded-full leading-tight">' + (meta.kind === 'boss' ? 'Boss' : '当前') + '</span>';
+            (function (lvl) {
+              btn.addEventListener('click', function () { openLevel(lvl); });
+            })(i);
+          } else if (stars > 0) {
+            btn.className += ' bg-[#FFFDF8] border-[#F2D3A0] text-[#7A5230] shadow-[0_3px_0_#E2C18C]';
+            btn.innerHTML = '<span class="text-base font-black leading-none">' + i + '</span><span class="text-[8px] mt-0.5 leading-none">' + '⭐'.repeat(stars) + '</span>';
+            (function (lvl) {
+              btn.addEventListener('click', function () { openLevel(lvl); });
+            })(i);
+          } else {
+            btn.className += ' bg-white border-[#F2DEC6] text-[#7A5230] shadow-[0_3px_0_#E5C8A8]';
+            btn.innerHTML = '<span class="text-base font-black leading-none">' + i + '</span>' + (meta.kind === 'boss' ? '<span class="text-[9px] text-[#E06D82] mt-0.5 leading-none">Boss</span>' : '');
+            (function (lvl) {
+              btn.addEventListener('click', function () { openLevel(lvl); });
+            })(i);
+          }
+
+          levelGrid.appendChild(btn);
         }
-      });
-    }
-
-    function renderHolding() {
-      holdingArea.innerHTML = '';
-      state.holding.forEach(item => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'w-12 h-14 rounded-xl border-2 border-[#F0B93B] shadow-[0_3px_0_#D49E24] active:translate-y-0.5 flex items-center justify-center';
-        btn.style.background = `linear-gradient(180deg, #FFFFFF 0%, ${item.type.tint} 100%)`;
-        btn.innerHTML = `<span class="text-2xl leading-none">${item.type.emoji}</span>`;
-        btn.addEventListener('click', () => onHoldingCardClick(item));
-        holdingArea.appendChild(btn);
-      });
-    }
-
-    function updateHUD() {
-      const boardRemain = state.cards.filter(c => !c.removed).length;
-      document.getElementById('level-num').textContent = state.level;
-      document.getElementById('remain-count').textContent = boardRemain + state.holding.length + state.tray.length;
-
-      document.getElementById('badge-undo').textContent = state.powerups.undo;
-      document.getElementById('badge-remove').textContent = state.powerups.remove;
-      document.getElementById('badge-shuffle').textContent = state.powerups.shuffle;
-
-      document.getElementById('btn-undo').disabled = state.powerups.undo <= 0 || state.history.length === 0;
-      document.getElementById('btn-remove').disabled = state.powerups.remove <= 0 || state.tray.length === 0;
-      document.getElementById('btn-shuffle').disabled = state.powerups.shuffle <= 0 || boardRemain <= 1;
-    }
-
-    function renderAll() {
-      renderBoard();
-      renderTray();
-      renderHolding();
-      updateHUD();
-    }
-
-    function findTrayInsertIndex(typeId) {
-      let last = -1;
-      for (let i = 0; i < state.tray.length; i++) {
-        if (state.tray[i].type.id === typeId) last = i;
       }
-      return last !== -1 ? last + 1 : state.tray.length;
-    }
 
-    function onBoardCardClick(card) {
-      if (state.isAnimating || card.locked || card.removed || state.tray.length >= 7) return;
-      sfx.playTap();
-      state.isAnimating = true;
-      state.history.push({ cardUid: card.uid, prevTray: state.tray.map(t => ({ ...t })) });
-      card.removed = true;
-      updateOcclusion();
-
-      const insertIdx = findTrayInsertIndex(card.type.id);
-      state.tray.splice(insertIdx, 0, { uid: card.uid, type: card.type });
-      renderAll();
-      checkMatchAndResult();
-    }
-
-    function onHoldingCardClick(item) {
-      if (state.isAnimating) return;
-      if (state.tray.length >= 7) {
-        showToast('收集槽已满，先消除一组再放回~');
-        return;
+      function showHomeScreen() {
+        hideAllModals();
+        gameScreen.classList.remove('active');
+        homeScreen.classList.add('active');
+        renderHome();
       }
-      sfx.playTap();
-      state.isAnimating = true;
-      state.history = [];
-      state.holding = state.holding.filter(h => h.uid !== item.uid);
 
-      const insertIdx = findTrayInsertIndex(item.type.id);
-      state.tray.splice(insertIdx, 0, { uid: item.uid, type: item.type });
-      renderAll();
-      checkMatchAndResult();
-    }
+      function openLevel(level) {
+        sfx.playTap();
+        hideAllModals();
+        homeScreen.classList.remove('active');
+        gameScreen.classList.add('active');
+        startLevel(level);
+      }
 
-    function checkMatchAndResult() {
-      const counts = {};
-      state.tray.forEach(t => counts[t.type.id] = (counts[t.type.id] || 0) + 1);
-      const matchedId = Object.keys(counts).find(id => counts[id] >= 3);
+      // ==========================================
+      // 高密度阵型生成器：确保每关主盘精准达到目标牌数
+      // ==========================================
+      function makeSeededRand(seed) {
+        let s = seed * 9301 + 49297;
+        return function () {
+          s = (s * 9301 + 49297) % 233280;
+          return s / 233280;
+        };
+      }
 
-      if (matchedId) {
-        const indices = [];
-        state.tray.forEach((t, i) => {
-          if (t.type.id === matchedId && indices.length < 3) indices.push(i);
+      function pushGrid(arr, layer, rows, cols, sx, sy, ox, oy) {
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            arr.push({ layer: layer, gx: ox + c * sx, gy: oy + r * sy });
+          }
+        }
+      }
+
+      function generateBasePattern(level, mainTarget) {
+        const pts = [];
+        const rand = makeSeededRand(level * 17 + 3);
+        const mod = level % 10;
+
+        // 1-4 新手平铺与双层
+        if (level === 1) {
+          pushGrid(pts, 0, 4, 4, 1.04, 1.04, 0.5, 0.3);
+          pushGrid(pts, 1, 2, 4, 1.04, 1.04, 0.5, 1.3);
+        } else if (level === 2) {
+          pushGrid(pts, 0, 4, 2, 1.02, 1.04, 0.1, 0.3);
+          pushGrid(pts, 0, 4, 2, 1.02, 1.04, 3.0, 0.3);
+          pushGrid(pts, 1, 3, 2, 1.02, 1.04, 0.1, 0.8);
+          pushGrid(pts, 1, 3, 2, 1.02, 1.04, 3.0, 0.8);
+        } else if (level === 3) {
+          pushGrid(pts, 0, 4, 5, 1.02, 1.02, 0.1, 0.2);
+          pushGrid(pts, 1, 3, 3, 1.02, 1.02, 1.12, 0.71);
+          pts.push({ layer: 2, gx: 2.14, gy: 1.73 });
+        } else if (level === 4) {
+          pushGrid(pts, 0, 5, 5, 1.02, 1.0, 0.1, 0.1);
+          pushGrid(pts, 1, 3, 3, 1.02, 1.0, 1.12, 1.1);
+          pushGrid(pts, 2, 1, 2, 1.02, 1.0, 1.63, 2.1);
+        } else if (mod === 5 || mod === 1) {
+          // 金字塔 / 倒三角多层
+          pushGrid(pts, 0, 5, 5, 1.02, 0.98, 0.1, 0.05);
+          pushGrid(pts, 1, 4, 4, 1.02, 0.98, 0.61, 0.54);
+          pushGrid(pts, 2, 3, 3, 1.02, 0.98, 1.12, 1.03);
+          pushGrid(pts, 3, 2, 2, 1.02, 0.98, 1.63, 1.52);
+        } else if (mod === 6 || mod === 3) {
+          // 十字风车阵
+          pushGrid(pts, 0, 5, 5, 1.02, 0.98, 0.1, 0.05);
+          pushGrid(pts, 1, 1, 5, 1.02, 0.98, 0.1, 2.0);
+          pushGrid(pts, 1, 5, 1, 1.02, 0.98, 2.14, 0.05);
+          pushGrid(pts, 2, 3, 3, 1.02, 0.98, 1.12, 1.03);
+        } else if (mod === 7 || mod === 2) {
+          // 双排高塔对峙
+          pushGrid(pts, 0, 5, 2, 1.02, 0.98, 0.0, 0.05);
+          pushGrid(pts, 0, 5, 2, 1.02, 0.98, 3.2, 0.05);
+          pushGrid(pts, 1, 4, 2, 1.02, 0.98, 0.25, 0.5);
+          pushGrid(pts, 1, 4, 2, 1.02, 0.98, 2.95, 0.5);
+          pushGrid(pts, 2, 3, 2, 1.02, 0.98, 1.6, 1.0);
+        } else if (mod === 8 || mod === 4) {
+          // 斜线楼梯 / 品字三塔
+          for (let i = 0; i < 4; i++) {
+            pushGrid(pts, 0, 3, 3, 1.02, 0.98, i * 0.72, i * 0.65);
+          }
+          pushGrid(pts, 1, 4, 3, 1.02, 0.98, 1.1, 0.5);
+        } else if (mod === 9) {
+          // 中空环形 / 心形多层
+          for (let r = 0; r < 5; r++) {
+            for (let c = 0; c < 5; c++) {
+              if (r === 0 || r === 4 || c === 0 || c === 4) {
+                pts.push({ layer: 0, gx: c * 1.02 + 0.1, gy: r * 0.98 + 0.05 });
+              }
+            }
+          }
+          pushGrid(pts, 1, 4, 4, 1.02, 0.98, 0.61, 0.54);
+          pushGrid(pts, 2, 3, 3, 1.02, 0.98, 1.12, 1.03);
+        } else {
+          // Boss 关：厚实中心五层金字塔
+          pushGrid(pts, 0, 5, 6, 0.98, 0.96, 0.0, 0.0);
+          pushGrid(pts, 1, 4, 5, 0.98, 0.96, 0.49, 0.48);
+          pushGrid(pts, 2, 3, 4, 0.98, 0.96, 0.98, 0.96);
+          pushGrid(pts, 3, 2, 3, 0.98, 0.96, 1.47, 1.44);
+          pushGrid(pts, 4, 2, 2, 0.98, 0.96, 1.96, 1.44);
+        }
+
+        // 去重同层近似重叠位置
+        const unique = [];
+        pts.forEach(function (pt) {
+          const dup = unique.some(function (u) {
+            return u.layer === pt.layer && Math.abs(u.gx - pt.gx) < 0.72 && Math.abs(u.gy - pt.gy) < 0.72;
+          });
+          if (!dup) unique.push(pt);
         });
+
+        // 如果超过目标主盘数量，则从高层外围优先裁剪
+        if (unique.length > mainTarget) {
+          unique.sort(function (a, b) {
+            return a.layer - b.layer || a.gy - b.gy || a.gx - b.gx;
+          });
+          unique.length = mainTarget;
+        }
+
+        // 如果不足目标主盘数量，按半格错位自动向上堆叠补满（保证精准达到大牌量）
+        let layerCursor = unique.reduce(function (m, p) { return Math.max(m, p.layer); }, 0) + 1;
+        while (unique.length < mainTarget) {
+          const cols = level >= 21 ? 5 : 4;
+          const rows = level >= 31 ? 4 : 3;
+          const ox = (layerCursor % 2 === 0) ? 0.35 : 0.86;
+          const oy = (layerCursor % 2 === 0) ? 0.45 : 0.92;
+          for (let r = 0; r < rows && unique.length < mainTarget; r++) {
+            for (let c = 0; c < cols && unique.length < mainTarget; c++) {
+              const jitterX = level >= 15 ? (rand() > 0.65 ? 0.22 : 0) : 0;
+              const jitterY = level >= 15 ? (rand() > 0.65 ? 0.18 : 0) : 0;
+              unique.push({
+                layer: layerCursor,
+                gx: ox + c * 1.02 + jitterX,
+                gy: oy + r * 0.96 + jitterY
+              });
+            }
+          }
+          layerCursor += 1;
+        }
+
+        return unique;
+      }
+
+      // ==========================================
+      // 遮挡判定、开局生成与渲染
+      // ==========================================
+      function updateOcclusion() {
+        const active = state.cards.filter(function (c) { return !c.removed; });
+        active.forEach(function (card) {
+          const wasLocked = card.locked;
+          card.locked = active.some(function (other) {
+            return other.uid !== card.uid &&
+              other.layer > card.layer &&
+              Math.abs(other.gx - card.gx) < 0.85 &&
+              Math.abs(other.gy - card.gy) < 0.85;
+          });
+          if (wasLocked && !card.locked && card.isMystery) {
+            card.revealed = true;
+            card.justRevealed = true;
+          }
+        });
+      }
+
+      function startLevel(level) {
+        const meta = LEVEL_META[level];
+        state.level = level;
+        state.tray = [];
+        state.holding = [];
+        state.history = [];
+        state.combo = 0;
+        state.usedPowerupsCount = 0;
+        state.isAnimating = false;
+        state.powerups = { undo: 1, remove: 1, shuffle: 1 };
+
+        const sideCount = meta.sideStack || 0;
+        const sideTotal = sideCount * 2;
+        const mainTarget = Math.max(9, meta.total - sideTotal);
+        const layout = generateBasePattern(level, mainTarget);
+
+        // 双重保险：确保总牌数必然是 3 的倍数
+        const grandTotal = layout.length + sideTotal;
+        const rem = grandTotal % 3;
+        if (rem !== 0) {
+          layout.splice(layout.length - rem, rem);
+        }
+
+        const finalTotal = layout.length + sideTotal;
+        const triples = finalTotal / 3;
+        const available = DESSERT_TYPES.slice(0, meta.types);
+
+        const pool = [];
+        for (let i = 0; i < triples; i++) {
+          const t = available[i % available.length];
+          pool.push(t, t, t);
+        }
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = tmp;
+        }
+
+        const stamp = Date.now();
+        state.cards = layout.map(function (pt, idx) {
+          return {
+            uid: 'c_' + idx + '_' + stamp,
+            type: pool[idx],
+            layer: pt.layer,
+            gx: pt.gx,
+            gy: pt.gy,
+            removed: false,
+            locked: false,
+            isMystery: false,
+            revealed: false,
+            justRevealed: false
+          };
+        });
+
+        const sidePool = pool.slice(layout.length);
+        state.blindStacks = [[], []];
+        for (let i = 0; i < sideCount; i++) {
+          state.blindStacks[0].push({ uid: 'bl_' + i + '_' + stamp, type: sidePool[i], stackIdx: 0 });
+          state.blindStacks[1].push({ uid: 'br_' + i + '_' + stamp, type: sidePool[sideCount + i], stackIdx: 1 });
+        }
+
+        updateOcclusion();
+
+        if (meta.mystery > 0) {
+          state.cards.forEach(function (c) {
+            if (c.locked && Math.random() < meta.mystery) {
+              c.isMystery = true;
+            }
+          });
+        }
+
+        renderAll();
+
+        if (UNLOCK_TOASTS[level]) {
+          setTimeout(function () { showToast(UNLOCK_TOASTS[level]); }, 260);
+        } else if (level === 15) {
+          setTimeout(function () { showToast('⚠️ 新机制：侧翼盲叠牌堆已开启！'); }, 260);
+        } else if (level === 20) {
+          setTimeout(function () { showToast('❓ 季终 Boss：底层已出现问号暗牌！'); }, 260);
+        }
+      }
+
+      function computeBoardMetrics() {
+        const rect = boardStage.getBoundingClientRect();
+        if (!state.cards.length || !rect.width) return { offsetX: 0, offsetY: 0 };
+
+        let minGx = Infinity, maxGx = -Infinity, minGy = Infinity, maxGy = -Infinity;
+        state.cards.forEach(function (c) {
+          if (c.gx < minGx) minGx = c.gx;
+          if (c.gx > maxGx) maxGx = c.gx;
+          if (c.gy < minGy) minGy = c.gy;
+          if (c.gy > maxGy) maxGy = c.gy;
+        });
+
+        const spanX = (maxGx - minGx) + 1.15;
+        const spanY = (maxGy - minGy) + 1.2;
+
+        let cardW = Math.min(
+          Math.floor((rect.width - 12) / spanX),
+          Math.floor((rect.height - 12) / spanY / 1.14),
+          60
+        );
+        cardW = Math.max(cardW, 38);
+        const cardH = Math.floor(cardW * 1.14);
+
+        state.cardW = cardW;
+        state.cardH = cardH;
+        return {
+          offsetX: (rect.width - ((maxGx - minGx) + 1) * cardW) / 2 - minGx * cardW,
+          offsetY: (rect.height - ((maxGy - minGy) + 1) * cardH) / 2 - minGy * cardH
+        };
+      }
+
+      function renderBoard() {
+        const metrics = computeBoardMetrics();
+        boardStage.innerHTML = '';
+
+        const sorted = state.cards
+          .filter(function (c) { return !c.removed; })
+          .sort(function (a, b) { return a.layer - b.layer || a.gy - b.gy; });
+
+        sorted.forEach(function (card) {
+          const el = document.createElement('button');
+          el.type = 'button';
+
+          const showMystery = card.isMystery && card.locked;
+          let cls = 'tile-card ' + (card.locked ? 'locked' : 'unlocked');
+          if (showMystery) cls += ' mystery';
+          if (card.justRevealed) {
+            cls += ' revealed-anim';
+            card.justRevealed = false;
+          }
+          el.className = cls;
+
+          el.style.width = (state.cardW - 3) + 'px';
+          el.style.height = (state.cardH - 3) + 'px';
+          el.style.left = (metrics.offsetX + card.gx * state.cardW) + 'px';
+          el.style.top = (metrics.offsetY + card.gy * state.cardH - Math.min(card.layer, 6) * 2) + 'px';
+          el.style.zIndex = String(10 + card.layer * 10);
+
+          if (showMystery) {
+            el.style.background = 'linear-gradient(180deg, #F5E6D3 0%, #DFC3A6 100%)';
+            el.innerHTML = '<span style="font-size:' + Math.floor(state.cardW * 0.5) + 'px; line-height:1;">❓</span>';
+          } else {
+            el.style.background = 'linear-gradient(180deg, #FFFFFF 0%, ' + card.type.tint + ' 100%)';
+            el.innerHTML = '<span style="font-size:' + Math.floor(state.cardW * 0.54) + 'px; line-height:1;">' + card.type.emoji + '</span>';
+          }
+
+          if (!card.locked) {
+            el.addEventListener('click', function () { onBoardCardClick(card, el); });
+          } else {
+            el.disabled = true;
+          }
+          boardStage.appendChild(el);
+        });
+      }
+
+      function renderBlindStacks() {
+        const meta = LEVEL_META[state.level];
+        const hasAny = state.blindStacks[0].length > 0 || state.blindStacks[1].length > 0;
+        if (!meta.sideStack && !hasAny) {
+          blindStacksArea.style.display = 'none';
+          return;
+        }
+        blindStacksArea.style.display = 'flex';
+
+        function renderOne(container, stackIdx) {
+          container.innerHTML = '';
+          const stack = state.blindStacks[stackIdx];
+          if (!stack.length) {
+            container.innerHTML = '<div class="w-[52px] h-[58px] rounded-[13px] border-2 border-dashed border-[#DFC6AA] bg-[#F6E8D8]/60 flex items-center justify-center text-xs font-bold text-[#B89878]">空</div>';
+            return;
+          }
+          const top = stack[stack.length - 1];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'blind-stack-card';
+          btn.style.background = 'linear-gradient(180deg, #FFFFFF 0%, ' + top.type.tint + ' 100%)';
+          btn.innerHTML = '<span class="text-2xl leading-none">' + top.type.emoji + '</span><span class="blind-stack-badge">' + stack.length + '</span>';
+          btn.addEventListener('click', function () { onBlindStackClick(stackIdx, btn); });
+          container.appendChild(btn);
+        }
+
+        renderOne(blindStackLeftEl, 0);
+        renderOne(blindStackRightEl, 1);
+      }
+
+      function renderTray() {
         const slots = trayGrid.querySelectorAll('.tray-slot');
-        indices.forEach(i => {
-          const dom = slots[i]?.querySelector('.tray-card');
-          if (dom) dom.classList.add('matching-out');
+        slots.forEach(function (slot, idx) {
+          slot.innerHTML = '';
+          const item = state.tray[idx];
+          if (item) {
+            const el = document.createElement('div');
+            el.className = 'tray-card';
+            el.style.background = 'linear-gradient(180deg, #FFFFFF 0%, ' + item.type.tint + ' 100%)';
+            el.innerHTML = '<span class="text-2xl sm:text-3xl leading-none">' + item.type.emoji + '</span>';
+            slot.appendChild(el);
+          }
         });
+      }
 
-        state.combo += 1;
-        sfx.playMatch(state.combo);
+      function renderHolding() {
+        holdingArea.innerHTML = '';
+        state.holding.forEach(function (item) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'holding-card w-12 h-14 rounded-xl border-2 border-[#F0B93B] shadow-[0_3px_0_#D49E24] active:translate-y-0.5 flex items-center justify-center';
+          btn.style.background = 'linear-gradient(180deg, #FFFFFF 0%, ' + item.type.tint + ' 100%)';
+          btn.innerHTML = '<span class="text-2xl leading-none">' + item.type.emoji + '</span>';
+          btn.addEventListener('click', function () { onHoldingCardClick(item, btn); });
+          holdingArea.appendChild(btn);
+        });
+      }
 
-        setTimeout(() => {
-          state.tray = state.tray.filter((_, i) => !indices.includes(i));
-          state.history = [];
-          state.isAnimating = false;
+      function updateHUD() {
+        const meta = LEVEL_META[state.level];
+        const boardRemain = state.cards.filter(function (c) { return !c.removed; }).length;
+        const blindRemain = state.blindStacks[0].length + state.blindStacks[1].length;
+
+        document.getElementById('level-num').textContent = String(state.level);
+        document.getElementById('level-name').textContent = meta.name;
+        const tagEl = document.getElementById('level-tag');
+        tagEl.textContent = meta.tag;
+        if (meta.kind === 'boss') {
+          tagEl.className = 'text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full bg-[#FFE4E8] border border-[#FF8FA3] text-[#D94660] truncate';
+        } else if (meta.kind === 'chill') {
+          tagEl.className = 'text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full bg-[#E6F7EE] border border-[#95D5B2] text-[#2D6A4F] truncate';
+        } else {
+          tagEl.className = 'text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-white border border-[#EED5B8] text-[#8C5E3C] truncate';
+        }
+
+        document.getElementById('remain-count').textContent = String(boardRemain + blindRemain + state.holding.length + state.tray.length);
+
+        document.getElementById('badge-undo').textContent = String(state.powerups.undo);
+        document.getElementById('badge-remove').textContent = String(state.powerups.remove);
+        document.getElementById('badge-shuffle').textContent = String(state.powerups.shuffle);
+
+        document.getElementById('btn-undo').disabled = state.powerups.undo <= 0 || state.history.length === 0;
+        document.getElementById('btn-remove').disabled = state.powerups.remove <= 0 || state.tray.length === 0;
+        document.getElementById('btn-shuffle').disabled = state.powerups.shuffle <= 0 || boardRemain <= 1;
+      }
+
+      function renderAll() {
+        renderBoard();
+        renderBlindStacks();
+        renderTray();
+        renderHolding();
+        updateHUD();
+      }
+
+      // ==========================================
+      // 原地缩小淡出后直接入槽（无跨层飞行，根治 iPad Safari 残影）
+      // ==========================================
+      function quickExitAndInsert(sourceEl, onDone) {
+        if (sourceEl) {
+          sourceEl.classList.add('card-exit');
+        }
+        setTimeout(onDone, 95);
+      }
+
+      // ==========================================
+      // 核心消除逻辑
+      // ==========================================
+      function findTrayInsertIndex(typeId) {
+        let last = -1;
+        for (let i = 0; i < state.tray.length; i++) {
+          if (state.tray[i].type.id === typeId) last = i;
+        }
+        return last !== -1 ? last + 1 : state.tray.length;
+      }
+
+      function onBoardCardClick(card, el) {
+        if (state.isAnimating || card.locked || card.removed || state.tray.length >= 7) return;
+        sfx.playTap();
+        state.isAnimating = true;
+        const insertIdx = findTrayInsertIndex(card.type.id);
+        state.history.push({ source: 'board', cardUid: card.uid, prevTray: state.tray.slice() });
+        card.removed = true;
+
+        quickExitAndInsert(el, function () {
+          updateOcclusion();
+          renderBoard();
+          state.tray.splice(insertIdx, 0, { uid: card.uid, type: card.type });
           renderTray();
           updateHUD();
-          checkWinOrLose();
-        }, 250);
-      } else {
-        state.combo = 0;
-        state.isAnimating = false;
-        checkWinOrLose();
+          checkMatchAndResult();
+        });
       }
-    }
 
-    function checkWinOrLose() {
-      const boardRemain = state.cards.filter(c => !c.removed).length;
-      if (boardRemain === 0 && state.holding.length === 0 && state.tray.length === 0) {
-        const earned = state.usedPowerupsCount <= 1 ? 3 : (state.usedPowerupsCount === 2 ? 2 : 1);
-        progress.stars[state.level] = Math.max(progress.stars[state.level] || 0, earned);
-        if (state.level >= progress.maxUnlocked && state.level < TOTAL_LEVELS) {
-          progress.maxUnlocked = state.level + 1;
+      function onBlindStackClick(stackIdx, el) {
+        const stack = state.blindStacks[stackIdx];
+        if (state.isAnimating || !stack.length || state.tray.length >= 7) return;
+        sfx.playTap();
+        state.isAnimating = true;
+        const card = stack.pop();
+        const insertIdx = findTrayInsertIndex(card.type.id);
+        state.history.push({ source: 'blind', stackIdx: stackIdx, card: card, prevTray: state.tray.slice() });
+
+        quickExitAndInsert(el, function () {
+          renderBlindStacks();
+          state.tray.splice(insertIdx, 0, { uid: card.uid, type: card.type });
+          renderTray();
+          updateHUD();
+          checkMatchAndResult();
+        });
+      }
+
+      function onHoldingCardClick(item, el) {
+        if (state.isAnimating) return;
+        if (state.tray.length >= 7) {
+          showToast('收集槽已满，先消除一组再放回~');
+          return;
         }
-        saveProgress();
-        sfx.playWin();
+        sfx.playTap();
+        state.isAnimating = true;
+        state.history = [];
+        const insertIdx = findTrayInsertIndex(item.type.id);
+        state.holding = state.holding.filter(function (h) { return h.uid !== item.uid; });
 
-        document.getElementById('win-stars').innerHTML = [1, 2, 3].map(n =>
-          `<span class="${n <= earned ? 'opacity-100' : 'opacity-25 grayscale'}">⭐</span>`
-        ).join('');
-        const isLast = state.level >= TOTAL_LEVELS;
-        document.getElementById('win-desc').textContent = isLast
-          ? '恭喜你通关全部 40 关！'
-          : `第 ${state.level} 关已保存星级记录~`;
-        document.getElementById('btn-win-next').textContent = isLast ? '返回主页' : '下一关';
-        winModal.classList.add('active');
-        return;
+        quickExitAndInsert(el, function () {
+          renderHolding();
+          state.tray.splice(insertIdx, 0, { uid: item.uid, type: item.type });
+          renderTray();
+          updateHUD();
+          checkMatchAndResult();
+        });
       }
 
-      if (state.tray.length >= 7) {
-        loseModal.classList.add('active');
+      function checkMatchAndResult() {
+        const counts = {};
+        state.tray.forEach(function (t) {
+          counts[t.type.id] = (counts[t.type.id] || 0) + 1;
+        });
+        const matchedId = Object.keys(counts).find(function (id) { return counts[id] >= 3; });
+
+        if (matchedId) {
+          const indices = [];
+          state.tray.forEach(function (t, i) {
+            if (t.type.id === matchedId && indices.length < 3) indices.push(i);
+          });
+          const slots = trayGrid.querySelectorAll('.tray-slot');
+          indices.forEach(function (i) {
+            const dom = slots[i] ? slots[i].querySelector('.tray-card') : null;
+            if (dom) dom.classList.add('matching-out');
+          });
+
+          state.combo += 1;
+          sfx.playMatch(state.combo);
+
+          setTimeout(function () {
+            state.tray = state.tray.filter(function (_, i) { return indices.indexOf(i) === -1; });
+            state.history = [];
+            state.isAnimating = false;
+            renderTray();
+            updateHUD();
+            checkWinOrLose();
+          }, 250);
+        } else {
+          state.combo = 0;
+          state.isAnimating = false;
+          checkWinOrLose();
+        }
       }
-    }
 
-    // 绑定所有静态按钮事件
-    document.getElementById('tab-season-1').addEventListener('click', () => {
-      sfx.playTap();
-      currentHomeSeason = 1;
-      renderHomeScreen();
-    });
-    document.getElementById('tab-season-2').addEventListener('click', () => {
-      sfx.playTap();
-      currentHomeSeason = 2;
-      renderHomeScreen();
-    });
-    document.getElementById('btn-home-sound').addEventListener('click', toggleSound);
-    document.getElementById('btn-sound').addEventListener('click', toggleSound);
-    document.getElementById('btn-continue').addEventListener('click', () => openLevel(progress.maxUnlocked));
-    document.getElementById('btn-go-home').addEventListener('click', () => {
-      sfx.playTap();
-      showHomeScreen();
-    });
-    document.getElementById('btn-restart-top').addEventListener('click', () => {
-      sfx.playTap();
-      startLevel(state.level);
-    });
+      function checkWinOrLose() {
+        const boardRemain = state.cards.filter(function (c) { return !c.removed; }).length;
+        const blindRemain = state.blindStacks[0].length + state.blindStacks[1].length;
+        if (boardRemain === 0 && blindRemain === 0 && state.holding.length === 0 && state.tray.length === 0) {
+          const earned = state.usedPowerupsCount <= 1 ? 3 : (state.usedPowerupsCount === 2 ? 2 : 1);
+          progress.stars[state.level] = Math.max(Number(progress.stars[state.level]) || 0, earned);
+          if (state.level >= progress.maxUnlocked && state.level < TOTAL_LEVELS) {
+            progress.maxUnlocked = state.level + 1;
+          }
+          saveProgress();
+          sfx.playWin();
 
-    document.getElementById('btn-undo').addEventListener('click', () => {
-      if (state.isAnimating || state.powerups.undo <= 0 || state.history.length === 0) return;
-      const last = state.history.pop();
-      const target = state.cards.find(c => c.uid === last.cardUid);
-      if (!target) return;
-      sfx.playTap();
-      state.powerups.undo -= 1;
-      state.usedPowerupsCount += 1;
-      target.removed = false;
-      state.tray = last.prevTray;
-      updateOcclusion();
-      renderAll();
-      showToast('已撤回上一张卡牌');
-    });
+          document.getElementById('win-stars').innerHTML = [1, 2, 3].map(function (n) {
+            return '<span class="' + (n <= earned ? 'opacity-100' : 'opacity-25 grayscale') + '">⭐</span>';
+          }).join('');
+          const isLast = state.level >= TOTAL_LEVELS;
+          document.getElementById('win-desc').textContent = isLast
+            ? '恭喜你通关全部 40 关！'
+            : ('第 ' + state.level + ' 关「' + LEVEL_META[state.level].name + '」已保存记录~');
+          document.getElementById('btn-win-next').textContent = isLast ? '返回主页' : '下一关';
+          winModal.classList.add('active');
+          return;
+        }
 
-    document.getElementById('btn-remove').addEventListener('click', () => {
-      if (state.isAnimating || state.powerups.remove <= 0 || state.tray.length === 0) return;
-      sfx.playTap();
-      state.powerups.remove -= 1;
-      state.usedPowerupsCount += 1;
-      const moved = state.tray.splice(0, Math.min(3, state.tray.length));
-      state.holding.push(...moved);
-      state.history = [];
-      renderAll();
-      showToast(`已移出 ${moved.length} 张卡牌到暂存区`);
-    });
-
-    document.getElementById('btn-shuffle').addEventListener('click', () => {
-      if (state.isAnimating || state.powerups.shuffle <= 0) return;
-      const rem = state.cards.filter(c => !c.removed);
-      if (rem.length <= 1) return;
-      sfx.playTap();
-      state.powerups.shuffle -= 1;
-      state.usedPowerupsCount += 1;
-      const types = rem.map(c => c.type);
-      for (let i = types.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [types[i], types[j]] = [types[j], types[i]];
+        if (state.tray.length >= 7) {
+          sfx.playLose();
+          loseModal.classList.add('active');
+        }
       }
-      rem.forEach((c, i) => c.type = types[i]);
-      renderBoard();
-      updateHUD();
-      showToast('已打乱剩余甜点！');
-    });
 
-    document.getElementById('btn-win-next').addEventListener('click', () => {
-      sfx.playTap();
-      hideAllModals();
-      if (state.level >= TOTAL_LEVELS) showHomeScreen();
-      else startLevel(state.level + 1);
-    });
-    document.getElementById('btn-win-home').addEventListener('click', () => {
-      sfx.playTap();
-      showHomeScreen();
-    });
-    document.getElementById('btn-lose-retry').addEventListener('click', () => {
-      sfx.playTap();
-      hideAllModals();
-      startLevel(state.level);
-    });
-    document.getElementById('btn-lose-home').addEventListener('click', () => {
-      sfx.playTap();
-      showHomeScreen();
-    });
+      // ==========================================
+      // DOMContentLoaded 安全初始化与事件绑定
+      // ==========================================
+      document.addEventListener('DOMContentLoaded', function () {
+        homeScreen = document.getElementById('home-screen');
+        gameScreen = document.getElementById('game-screen');
+        winModal = document.getElementById('win-modal');
+        loseModal = document.getElementById('lose-modal');
+        levelGrid = document.getElementById('level-grid');
+        boardStage = document.getElementById('board-stage');
+        trayGrid = document.getElementById('tray-grid');
+        holdingArea = document.getElementById('holding-area');
+        blindStacksArea = document.getElementById('blind-stacks-area');
+        blindStackLeftEl = document.getElementById('blind-stack-left');
+        blindStackRightEl = document.getElementById('blind-stack-right');
+        toastEl = document.getElementById('toast-msg');
 
-    window.addEventListener('resize', () => {
-      if (gameScreen.classList.contains('active')) renderBoard();
-    });
+        document.getElementById('tab-season-1').addEventListener('click', function () {
+          sfx.playTap();
+          currentHomeSeason = 1;
+          renderHome();
+        });
+        document.getElementById('tab-season-2').addEventListener('click', function () {
+          sfx.playTap();
+          currentHomeSeason = 2;
+          renderHome();
+        });
+        document.getElementById('btn-home-sound').addEventListener('click', toggleSound);
+        document.getElementById('btn-sound').addEventListener('click', toggleSound);
+        document.getElementById('btn-continue').addEventListener('click', function () {
+          openLevel(progress.maxUnlocked);
+        });
+        document.getElementById('btn-go-home').addEventListener('click', function () {
+          sfx.playTap();
+          showHomeScreen();
+        });
+        document.getElementById('btn-restart-top').addEventListener('click', function () {
+          sfx.playTap();
+          startLevel(state.level);
+        });
 
-    window.onload = () => {
-      syncSoundUI();
-      showHomeScreen();
-    };
+        document.getElementById('btn-undo').addEventListener('click', function () {
+          if (state.isAnimating || state.powerups.undo <= 0 || state.history.length === 0) return;
+          const last = state.history.pop();
+          if (last.source === 'blind') {
+            state.blindStacks[last.stackIdx].push(last.card);
+          } else {
+            const target = state.cards.find(function (c) { return c.uid === last.cardUid; });
+            if (!target) return;
+            target.removed = false;
+          }
+          sfx.playUndo();
+          state.powerups.undo -= 1;
+          state.usedPowerupsCount += 1;
+          state.tray = last.prevTray;
+          updateOcclusion();
+          renderAll();
+          showToast('已撤回上一张卡牌');
+        });
+
+        document.getElementById('btn-remove').addEventListener('click', function () {
+          if (state.isAnimating || state.powerups.remove <= 0 || state.tray.length === 0) return;
+          sfx.playTap();
+          state.powerups.remove -= 1;
+          state.usedPowerupsCount += 1;
+          const moved = state.tray.splice(0, Math.min(3, state.tray.length));
+          state.holding = state.holding.concat(moved);
+          state.history = [];
+          renderAll();
+          showToast('已移出 ' + moved.length + ' 张卡牌到暂存区');
+        });
+
+        document.getElementById('btn-shuffle').addEventListener('click', function () {
+          if (state.isAnimating || state.powerups.shuffle <= 0) return;
+          const rem = state.cards.filter(function (c) { return !c.removed; });
+          if (rem.length <= 1) return;
+          sfx.playShuffle();
+          state.powerups.shuffle -= 1;
+          state.usedPowerupsCount += 1;
+          const types = rem.map(function (c) { return c.type; });
+          for (let i = types.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = types[i];
+            types[i] = types[j];
+            types[j] = tmp;
+          }
+          rem.forEach(function (c, i) { c.type = types[i]; });
+          renderBoard();
+          updateHUD();
+          showToast('已打乱剩余甜点！');
+        });
+
+        document.getElementById('btn-win-next').addEventListener('click', function () {
+          sfx.playTap();
+          hideAllModals();
+          if (state.level >= TOTAL_LEVELS) showHomeScreen();
+          else startLevel(state.level + 1);
+        });
+        document.getElementById('btn-win-home').addEventListener('click', function () {
+          sfx.playTap();
+          showHomeScreen();
+        });
+        document.getElementById('btn-lose-retry').addEventListener('click', function () {
+          sfx.playTap();
+          hideAllModals();
+          startLevel(state.level);
+        });
+        document.getElementById('btn-lose-home').addEventListener('click', function () {
+          sfx.playTap();
+          showHomeScreen();
+        });
+
+        window.addEventListener('resize', function () {
+          if (gameScreen.classList.contains('active')) renderBoard();
+        });
+
+        syncSoundUI();
+        showHomeScreen();
+      });
+    })();
   </script>
 </body>
-</html>   
+</html>
