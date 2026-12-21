@@ -1,607 +1,1230 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hole.io 吞噬规则手册 · 甜品物品版</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg:#080a12; --bg2:#0e1220; --card:#141a2e; --card2:#1b2340;
-    --line:#263056; --txt:#eef1fc; --muted:#9aa6c8; --faint:#67739a;
-    --cyan:#45d6ff; --violet:#9b7bff; --pink:#f472b6; --green:#4ade80; --amber:#ffb454;
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{background:var(--bg); color:var(--txt); font-family:"Noto Sans SC","Space Grotesk",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; line-height:1.65}
-  h1,h2,h3,h4{font-family:"Space Grotesk","Noto Sans SC",sans-serif; line-height:1.25}
-  a{color:var(--cyan); text-decoration:none}
-  a:hover{text-decoration:underline}
-  .wrap{max-width:1060px; margin:0 auto; padding:0 22px}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>奶油甜点消消卡</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* 全局防误触与移动端视口锁定 */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
-  nav{position:sticky; top:0; z-index:50; background:rgba(8,10,18,.85); backdrop-filter:blur(14px); border-bottom:1px solid var(--line)}
-  .nav-inner{display:flex; align-items:center; gap:18px; max-width:1060px; margin:0 auto; padding:13px 22px}
-  .brand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:15px; white-space:nowrap}
-  .brand .hole{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2a2f55 0%,#000 60%); box-shadow:0 0 14px var(--violet)}
-  .nav-links{display:flex; gap:16px; margin-left:auto; flex-wrap:wrap}
-  .nav-links a{color:var(--muted); font-size:13px; font-weight:500}
-  .nav-links a:hover{color:var(--txt); text-decoration:none}
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      font-family: 'Fredoka', 'Noto Sans SC', sans-serif;
+      background-color: #FDF3E7;
+    }
 
-  header.hero{padding:72px 0 48px; position:relative; overflow:hidden;
-    background:radial-gradient(640px 300px at 20% 0%,rgba(155,123,255,.16),transparent 62%),
-               radial-gradient(640px 320px at 85% 25%,rgba(69,214,255,.13),transparent 62%),
-               linear-gradient(180deg,var(--bg2),var(--bg))}
-  .kicker{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--cyan); font-weight:600; margin-bottom:16px}
-  .kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--green); box-shadow:0 0 10px var(--green)}
-  header.hero h1{font-size:clamp(30px,4.8vw,48px); letter-spacing:-.01em; margin-bottom:14px}
-  header.hero h1 .grad{background:linear-gradient(90deg,var(--cyan),var(--violet) 55%,var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent}
-  header.hero p.lede{color:var(--muted); max-width:680px; font-size:15.5px}
-  .hero-formula{margin-top:28px; display:flex; flex-wrap:wrap; gap:12px; align-items:center}
-  .formula-chip{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 18px; font-size:14px}
-  .formula-chip b{color:var(--cyan)}
-  .formula-chip .arrow{color:var(--faint); margin:0 8px}
+    /* 奶油波点治愈背景 */
+    .cream-bg {
+      background-color: #FFF8EE;
+      background-image:
+        radial-gradient(#F6DFC4 2.5px, transparent 2.5px),
+        radial-gradient(#FBE8D3 2.5px, #FFF8EE 2.5px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+    }
 
-  section{padding:48px 0 8px}
-  .sec-head{margin-bottom:24px}
-  .sec-head .eyebrow{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--violet); font-weight:600}
-  .sec-head h2{font-size:clamp(22px,3vw,30px); margin-top:8px}
-  .sec-head p{color:var(--muted); margin-top:8px; font-size:14.5px; max-width:720px}
+    /* 选关网格自定义细滚动条 */
+    .soft-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .soft-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .soft-scroll::-webkit-scrollbar-thumb {
+      background: #E8CBB0;
+      border-radius: 99px;
+    }
 
-  .card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px}
-  .grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
-  .grid-2{display:grid; grid-template-columns:repeat(2,1fr); gap:16px}
+    /* 当前解锁关卡的呼吸脉冲动画 */
+    @keyframes currentPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 4px 0 #E06D82, 0 0 0 0 rgba(255, 143, 163, 0.55);
+      }
+      50% {
+        transform: scale(1.05);
+        box-shadow: 0 4px 0 #E06D82, 0 0 0 7px rgba(255, 143, 163, 0);
+      }
+    }
 
-  .rule-card h3{font-size:16px; margin-bottom:10px; display:flex; align-items:center; gap:10px}
-  .rule-card .num{width:28px;height:28px;flex:0 0 28px;border-radius:9px; display:inline-flex;align-items:center;justify-content:center; background:linear-gradient(135deg,var(--violet),var(--cyan)); color:#07101f; font-weight:700; font-size:14px}
-  .rule-card p{color:var(--muted); font-size:13.8px}
-  .rule-card p b{color:var(--txt)}
+    .level-current-pulse {
+      animation: currentPulse 1.8s ease-in-out infinite;
+    }
 
-  /* Growth ladder */
-  .tier{position:relative; overflow:hidden}
-  .tier .t-top{display:flex; align-items:center; gap:12px; margin-bottom:14px}
-  .tier .t-badge{width:34px;height:34px;border-radius:10px; display:flex;align-items:center;justify-content:center; font-weight:700; font-size:15px}
-  .tier.t1 .t-badge{background:rgba(69,214,255,.15); color:var(--cyan)}
-  .tier.t2 .t-badge{background:rgba(155,123,255,.16); color:var(--violet)}
-  .tier.t3 .t-badge{background:rgba(244,114,182,.16); color:var(--pink)}
-  .tier h3{font-size:16px}
-  .tier .t-sub{display:block; color:var(--faint); font-size:12.5px; margin-top:2px}
-  .tier ul{list-style:none; display:flex; flex-direction:column; gap:8px}
-  .tier li{display:flex; gap:10px; align-items:flex-start; color:var(--muted); font-size:13.8px}
-  .tier li::before{content:""; width:7px;height:7px;border-radius:50%; margin-top:8px; flex:0 0 7px}
-  .tier.t1 li::before{background:var(--cyan)}
-  .tier.t2 li::before{background:var(--violet)}
-  .tier.t3 li::before{background:var(--pink)}
-  .tier li b{color:var(--txt); font-weight:500}
+    /* Logo 轻微漂浮 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .float-slow {
+      animation: floatSlow 2.6s ease-in-out infinite;
+    }
 
-  /* Interactive demo */
-  .demo{display:grid; grid-template-columns:300px 1fr; gap:26px; align-items:center}
-  .demo-stage{background:var(--card2); border:1px solid var(--line); border-radius:18px; height:300px; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden}
-  .demo-stage::before{content:""; position:absolute; inset:0; background:
-    linear-gradient(rgba(99,116,175,.10) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(99,116,175,.10) 1px,transparent 1px);
-    background-size:28px 28px}
-  .demo-hole{position:relative; border-radius:50%;
-    background:radial-gradient(circle at 38% 34%,#3a4170 0%,#141830 34%,#000 68%);
-    box-shadow:0 0 40px rgba(155,123,255,.45), inset 0 0 26px rgba(69,214,255,.18);
-    transition:width .25s ease, height .25s ease}
-  .demo-stage .stage-label{position:absolute; bottom:12px; left:0; right:0; text-align:center; color:var(--muted); font-size:12.5px}
-  .demo-controls .row{margin-bottom:14px}
-  .demo-controls label{display:block; font-size:13px; color:var(--muted); margin-bottom:8px}
-  .demo-controls label b{color:var(--txt)}
-  input[type=range]{width:100%; accent-color:var(--violet)}
-  .obj-list{display:flex; flex-direction:column; gap:8px}
-  .obj{display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; background:var(--card2); border:1px solid var(--line); border-radius:11px; padding:10px 14px; transition:all .2s ease}
-  .obj .oname{font-size:13.8px}
-  .obj .ostate{font-size:12px; font-weight:600; padding:3px 12px; border-radius:999px; white-space:nowrap}
-  .obj.ok{border-color:rgba(74,222,128,.4)}
-  .obj.ok .ostate{background:rgba(74,222,128,.14); color:var(--green)}
-  .obj.lock{opacity:.62}
-  .obj.lock .ostate{background:rgba(255,180,84,.13); color:var(--amber)}
-  .obj{cursor:pointer; user-select:none}
-  .obj.eaten{opacity:.22; pointer-events:none}
-  .obj.eaten .oname{text-decoration:line-through}
-  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-  .obj.shake{animation:shake .35s ease}
-  .massbar{height:10px; background:var(--card2); border:1px solid var(--line); border-radius:999px; overflow:hidden}
-  #massFill{height:100%; width:0; background:linear-gradient(90deg,var(--cyan),var(--violet)); transition:width .35s ease}
-  .pop{position:absolute; color:var(--green); font-weight:700; font-size:14px; pointer-events:none; animation:popup .85s ease forwards; z-index:5}
-  @keyframes popup{0%{opacity:0; transform:translateY(8px)}20%{opacity:1}100%{opacity:0; transform:translateY(-28px)}}
+    /* 立体质感卡牌样式 */
+    .tile-card {
+      position: absolute;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF9 100%);
+      border: 2px solid #F3DEC5;
+      box-shadow:
+        0 5px 0 #E5C8A8,
+        0 8px 14px rgba(139, 94, 52, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease, opacity 0.2s ease, left 0.25s ease, top 0.25s ease;
+      cursor: pointer;
+      will-change: transform, left, top;
+    }
 
-  /* Physics detail section */
-  .steps{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
-  .step .s-no{width:30px;height:30px;border-radius:9px; display:flex;align-items:center;justify-content:center; font-weight:700; background:rgba(69,214,255,.14); color:var(--cyan); margin-bottom:12px}
-  .step h3{font-size:15px; margin-bottom:8px}
-  .step p{color:var(--muted); font-size:13.4px}
-  .step p b{color:var(--txt)}
-  .wwrap{overflow-x:auto; border:1px solid var(--line); border-radius:16px; background:var(--card)}
-  table.wt{width:100%; border-collapse:collapse; min-width:680px}
-  table.wt th, table.wt td{padding:13px 16px; text-align:left; border-bottom:1px solid var(--line); font-size:13.4px; vertical-align:top}
-  table.wt th{font-family:"Space Grotesk","Noto Sans SC",sans-serif; font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); background:var(--card2)}
-  table.wt tr:last-child td{border-bottom:none}
-  .pill{display:inline-block; padding:2px 12px; border-radius:999px; font-size:12px; font-weight:600}
-  .p-light{background:rgba(69,214,255,.14); color:var(--cyan)}
-  .p-mid{background:rgba(155,123,255,.15); color:var(--violet)}
-  .p-heavy{background:rgba(244,114,182,.15); color:var(--pink)}
-  .p-pvp{background:rgba(74,222,128,.14); color:var(--green)}
-  .note-card p{color:var(--muted); font-size:13.8px}
-  .note-card p b{color:var(--txt)}
-  .note-card h3{font-size:15px; margin-bottom:8px}
+    /* 顶层可点击卡牌激活效果 */
+    .tile-card.unlocked:active {
+      transform: translateY(4px) scale(0.95);
+      box-shadow:
+        0 1px 0 #E5C8A8,
+        0 3px 6px rgba(139, 94, 52, 0.12);
+    }
 
-  /* PvP cases */
-  .pvp{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
-  .pvp .case h3{font-size:15px; margin-bottom:8px}
-  .pvp .case .vs{display:flex; align-items:center; justify-content:center; gap:14px; margin:14px 0}
-  .pvp .hole-mini{border-radius:50%; background:radial-gradient(circle at 38% 34%,#3a4170 0%,#141830 40%,#000 70%); box-shadow:0 0 18px rgba(155,123,255,.4)}
-  .pvp .case p{color:var(--muted); font-size:13.5px}
-  .pvp .case.good h3{color:var(--green)}
-  .pvp .case.bad h3{color:var(--pink)}
-  .pvp .case.tie h3{color:var(--amber)}
+    /* 被上层卡牌遮挡时的暗化不可点状态 */
+    .tile-card.locked {
+      filter: brightness(0.66) saturate(0.75);
+      cursor: not-allowed;
+      border-color: #D7C2AA;
+      box-shadow:
+        0 4px 0 #BFA68A,
+        0 5px 10px rgba(90, 60, 30, 0.12);
+    }
 
-  .do-dont{display:grid; grid-template-columns:1fr 1fr; gap:16px}
-  .do-dont .col{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px}
-  .do-dont h3{font-size:15px; margin-bottom:14px}
-  .do-dont ul{list-style:none; display:flex; flex-direction:column; gap:10px}
-  .do-dont li{display:flex; gap:10px; font-size:13.8px; color:var(--muted)}
-  .do-dont li .mk{font-weight:700; flex:0 0 18px}
-  .col.do h3{color:var(--green)}
-  .col.do .mk{color:var(--green)}
-  .col.dont h3{color:var(--pink)}
-  .col.dont .mk{color:var(--pink)}
+    /* 飞入槽位时的动画层 */
+    .flying-card {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-  .flat-rules{display:grid; grid-template-columns:repeat(2,1fr); gap:14px}
-  .flat-rules .fr{display:flex; gap:12px; align-items:flex-start; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px}
-  .flat-rules .fr .ic{width:30px;height:30px;flex:0 0 30px;border-radius:9px; background:rgba(69,214,255,.13); display:flex;align-items:center;justify-content:center}
-  .flat-rules .fr p{font-size:13.5px; color:var(--muted)}
-  .flat-rules .fr b{color:var(--txt)}
+    /* 槽位内卡牌样式 */
+    .tray-card {
+      width: 100%;
+      height: 100%;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFFBF4 100%);
+      border: 2px solid #F3DEC5;
+      box-shadow: 0 3px 0 #E5C8A8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
 
-  footer{padding:44px 0 36px; margin-top:44px; border-top:1px solid var(--line); background:var(--bg2)}
-  .src{display:flex; flex-direction:column; gap:6px; margin-top:14px}
-  .src a{color:var(--muted); font-size:12.8px; word-break:break-all}
-  .foot-note{color:var(--faint); font-size:12.5px; margin-top:18px}
-  .reveal{opacity:0; transform:translateY(16px); transition:opacity .55s ease, transform .55s ease}
-  .reveal.in{opacity:1; transform:none}
+    @keyframes popIn {
+      0% { transform: scale(0.6); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
+    }
 
-  @media (max-width:880px){
-    .grid-3,.pvp{grid-template-columns:1fr}
-    .grid-2,.do-dont{grid-template-columns:1fr}
-    .demo{grid-template-columns:1fr}
-    .flat-rules{grid-template-columns:1fr}
-  }
-</style>
+    /* 三连消除爆开动画 */
+    @keyframes matchBlast {
+      0% { transform: scale(1); opacity: 1; }
+      45% { transform: scale(1.28) rotate(6deg); opacity: 1; filter: brightness(1.15); }
+      100% { transform: scale(0); opacity: 0; }
+    }
+
+    .matching-out {
+      animation: matchBlast 0.26s ease-out forwards;
+    }
+
+    /* 模态框弹跳出现 */
+    @keyframes modalBounce {
+      0% { transform: scale(0.82); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-pop {
+      animation: modalBounce 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* 粒子特效画布 */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 998;
+    }
+  </style>
 </head>
-<body>
+<body class="flex items-center justify-center">
 
-<nav>
-  <div class="nav-inner">
-    <div class="brand"><span class="hole"></span><span>Hole.io 吞噬规则手册</span></div>
-    <div class="nav-links">
-      <a href="#core">核心规则</a>
-      <a href="#ladder">成长阶梯</a>
-      <a href="#physics">吞噬细节</a>
-      <a href="#demo">互动演示</a>
-      <a href="#pvp">互吞规则</a>
-      <a href="#tips">实战要点</a>
-    </div>
-  </div>
-</nav>
+  <!-- 粒子特效画布 -->
+  <canvas id="fx-canvas"></canvas>
 
-<header class="hero">
-  <div class="wrap">
-    <div class="kicker"><span class="dot"></span><span>甜品主题物品版 · 原版吞噬物理规则</span></div>
-    <h1>黑洞的<span class="grad">吞噬规则</span>：<br>吃得下，才长得大</h1>
-    <p class="lede">《Hole.io》的全部判定都建立在一条物理规则上：甜品尺寸小于你的洞口，才能被吸入。本页把吞噬判定、成长阶段、玩家互吞和硬性限制整理成规则手册，物品以糖果、饼干、蛋糕、可乐、巧克力等甜品为例，附可拖动的大小演示。</p>
-    <div class="hero-formula">
-      <span class="formula-chip"><b>甜品尺寸 &lt; 洞口直径</b> → 可以吸入</span>
-      <span class="formula-chip"><span class="arrow">→</span> 吞入 <b>质量 / 分数</b></span>
-      <span class="formula-chip"><span class="arrow">→</span> 洞口 <b>变大一档</b></span>
-      <span class="formula-chip"><span class="arrow">→</span> 解锁 <b>更大目标</b></span>
-    </div>
-  </div>
-</header>
+  <!-- 手机竖屏主容器 (最大宽度 480px 居中) -->
+  <div id="app-shell" class="cream-bg relative w-full max-w-[480px] h-[100dvh] flex flex-col shadow-2xl overflow-hidden border-x border-[#F2DEC6]">
 
-<!-- 核心规则 -->
-<section id="core">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="eyebrow">Core Rules</div>
-      <h2>四条核心吞噬规则</h2>
-    </div>
-    <div class="grid-3">
-      <div class="card rule-card reveal">
-        <h3><span class="num">1</span><span>尺寸门槛判定</span></h3>
-        <p>黑洞没有血量和攻击力，唯一属性是<b>洞口大小</b>。只有整体尺寸小于当前洞口的甜品会被吸入；太大的甜品会被挡住、弹开，无法吞入。</p>
-      </div>
-      <div class="card rule-card reveal">
-        <h3><span class="num">2</span><span>吞噬即成长</span></h3>
-        <p>每吞一件甜品，洞口半径和质量条同时增长；吞得越多越大。质量直接换算成分数，排行榜按质量排名，不是按"数量"排名。</p>
-      </div>
-      <div class="card rule-card reveal">
-        <h3><span class="num">3</span><span>成长不可逆</span></h3>
-        <p>变大后不会缩小；甜品被吸入时有物理翻滚掉落动画，沿洞口边缘坠落，不是凭空消失。大洞口可以覆盖小洞口吃剩下的残渣。</p>
-      </div>
-      <div class="card rule-card reveal">
-        <h3><span class="num">4</span><span>等级递进解锁</span></h3>
-        <p>甜品按体积分层：先吞糖果小食，再喝可乐、啃巧克力，最后整只蛋糕、冰淇淋车。跳级硬啃大蛋糕只会卡住，必须逐级发育。</p>
-      </div>
-      <div class="card rule-card reveal">
-        <h3><span class="num">5</span><span>同场竞争资源</span></h3>
-        <p>甜品总量有限，先到先吞。经典模式 2 分钟结束结算；大逃杀模式中其他玩家也是"可吞噬资源"。</p>
-      </div>
-      <div class="card rule-card reveal">
-        <h3><span class="num">6</span><span>镜头随体型放大</span></h3>
-        <p>洞口越大，相机自动拉远，视野越广。早期贴着摊位捡糖果，后期俯瞰整片甜品区规划路线。</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 成长阶梯 -->
-<section id="ladder">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="eyebrow">Growth Ladder</div>
-      <h2>三段成长阶梯：每阶段能吃什么</h2>
-      <p>顺序基本固定；同类甜品体积越大，给出的质量越多。</p>
-    </div>
-    <div class="grid-3">
-      <div class="card tier t1 reveal">
-        <div class="t-top"><span class="t-badge">Ⅰ</span><span><h3>出生期 · 捡糖果</h3><span class="t-sub">洞口极小，贴着摊位移动</span></span></div>
-        <ul>
-          <li><span><b>糖果 / 棒棒糖</b>：最基础质量，顺路就吞</span></li>
-          <li><span><b>曲奇饼干 / 马卡龙</b>：摊位上密集分布</span></li>
-          <li><span><b>棉花糖 / 冰棍</b>：轻便小件，吸入最快</span></li>
-          <li><span><b>薯片 / 小袋零食</b>：分散但密度高</span></li>
-        </ul>
-      </div>
-      <div class="card tier t2 reveal">
-        <div class="t-top"><span class="t-badge">Ⅱ</span><span><h3>成长期 · 喝饮品吃甜点</h3><span class="t-sub">洞口扩大，可吞饮品与甜点</span></span></div>
-        <ul>
-          <li><span><b>罐装可乐 / 瓶装汽水</b>：摊位主力目标</span></li>
-          <li><span><b>巧克力排 / 能量棒</b>：体积更大，质量更高</span></li>
-          <li><span><b>甜甜圈 / 纸杯蛋糕</b>：成盘连吃效率高</span></li>
-          <li><span><b>大杯奶茶 / 华夫饼</b>：开始啃大份甜品</span></li>
-        </ul>
-      </div>
-      <div class="card tier t3 reveal">
-        <div class="t-top"><span class="t-badge">Ⅲ</span><span><h3>巨兽期 · 整盘吞甜品城</h3><span class="t-sub">巨型洞口，整盘整车吞入</span></span></div>
-        <ul>
-          <li><span><b>生日蛋糕 / 千层蛋糕</b>：成排推进</span></li>
-          <li><span><b>多层婚礼蛋糕 / 巨型冰淇淋</b>：单笔质量极高</span></li>
-          <li><span><b>冰淇淋车 / 甜品店柜台 / 巧克力喷泉</b>：地图制高点</span></li>
-          <li><span><b>比你小的玩家黑洞</b>：一口吞掉，质量暴涨</span></li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 吞噬细节 -->
-<section id="physics">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="eyebrow">Swallow Detail</div>
-      <h2>吞噬细节：甜品是怎么"掉下去"的</h2>
-      <p>原版用实时物理模拟吞噬过程：甜品不是碰到就凭空消失，而是贴边、失衡、坠落、结算四个阶段连续发生；越重的东西，停顿和下坠感越明显。</p>
-    </div>
-
-    <div class="steps" style="margin-bottom:18px">
-      <div class="card step reveal">
-        <span class="s-no">1</span>
-        <h3>贴近触发</h3>
-        <p>洞口是一个<b>圆形碰撞区</b>：甜品边缘先越过洞口边缘就开始被吸附，不需要整杯可乐、整只蛋糕先进来。贴着甜点摊位侧面横扫而过，触发最顺。</p>
-      </div>
-      <div class="card step reveal">
-        <span class="s-no">2</span>
-        <h3>边缘失衡（重量感来源）</h3>
-        <p>甜品先在洞口边缘<b>倾斜、晃一下</b>：糖果、饼干几乎不停；可乐杯、甜甜圈侧翻半拍；整只蛋糕会翘起一角、奶油卡顿晃动——这一下顿挫就是"有重量"的手感。</p>
-      </div>
-      <div class="card step reveal">
-        <span class="s-no">3</span>
-        <h3>坠落翻滚</h3>
-        <p>支撑失去后朝洞口中心<b>倒下、翻滚</b>：糖果饼干笔直快速坠入；蛋糕冰淇淋下沉慢、奶油碎屑飞溅、顶层先塌。体积超标的甜品掉不进去，会卡在洞口。</p>
-      </div>
-      <div class="card step reveal">
-        <span class="s-no">4</span>
-        <h3>入洞结算</h3>
-        <p>落入中心瞬间：<b>质量条跳涨、加分数</b>；质量累计到档位洞口才明显胀大；小件音效清脆、大件低沉轰鸣，镜头伴随轻微缩放反馈。</p>
-      </div>
-    </div>
-
-    <div class="wwrap reveal" style="margin-bottom:18px">
-      <table class="wt">
-        <thead>
-          <tr><th>重量档</th><th>代表甜品</th><th>吸入速度</th><th>边缘姿态</th><th>掉落与声音</th><th>质量贡献</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><span class="pill p-light">轻</span></td>
-            <td><span>糖果、棒棒糖、马卡龙、棉花糖、冰棍</span></td>
-            <td><span>瞬间吸入，无停顿</span></td>
-            <td><span>直接滑入洞内</span></td>
-            <td><span>轻脆短促音效，几乎无扬尘</span></td>
-            <td><span>单笔小，靠连续数量累积</span></td>
-          </tr>
-          <tr>
-            <td><span class="pill p-mid">中</span></td>
-            <td><span>罐装可乐、奶茶杯、巧克力排、甜甜圈、纸杯蛋糕</span></td>
-            <td><span>半拍延迟</span></td>
-            <td><span>在洞口边缘侧翻、打晃</span></td>
-            <td><span>中频滚动声，带轻微尘土</span></td>
-            <td><span>中等，前中期发育主力</span></td>
-          </tr>
-          <tr>
-            <td><span class="pill p-heavy">重</span></td>
-            <td><span>生日蛋糕、多层婚礼蛋糕、冰淇淋车、甜品店柜台、巧克力喷泉</span></td>
-            <td><span>明显顿挫，先翘边再下沉</span></td>
-            <td><span>整体倾斜、局部坍塌、碎屑外溅</span></td>
-            <td><span>低沉轰鸣 + 烟尘，下坠速度慢</span></td>
-            <td><span>单笔大，冲榜靠它</span></td>
-          </tr>
-          <tr>
-            <td><span class="pill p-pvp">对手</span></td>
-            <td><span>比你小的玩家 / AI 黑洞</span></td>
-            <td><span>接触即被卷入</span></td>
-            <td><span>先被拖向你洞口边缘，拉扯感增强</span></td>
-            <td><span>短促吞没音，质量数字跳涨</span></td>
-            <td><span>大额，追吞一次顶吃一排甜品摊</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="grid-3">
-      <div class="card note-card reveal">
-        <h3>堵口规则（太大吃不下）</h3>
-        <p>体积超过洞口的甜品<b>不会坠入</b>，而是卡在洞口外侧；卡住的大蛋糕还会挡住后面能吃的小糖果。硬顶只会浪费走位，应绕路捡小甜食发育，体型够档后再回来整盘清场。</p>
-      </div>
-      <div class="card note-card reveal">
-        <h3>被吞时的反馈</h3>
-        <p>被更大黑洞碰到后先出现<b>拖拽感</b>，自身被拉向对方洞口边缘，随后整体卷入；经典模式数秒后重新生成并继续计分，大逃杀模式直接淘汰、不可复活。</p>
-      </div>
-      <div class="card note-card reveal">
-        <h3>移动本身也有重量感</h3>
-        <p>黑洞拖动时带一点<b>惯性漂移</b>，不是瞬时启停：急转会滑出一小段，掉头需要提前转向；体型越大漂移越明显，走位要留提前量。</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 互动演示 -->
-<section id="demo">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="eyebrow">Interactive Test</div>
-      <h2>拖动滑块：看当前洞口能吃什么</h2>
-      <p>绿色 = 现在吞得下；橙色 = 还不够大，先发育。</p>
-    </div>
-    <div class="card demo reveal">
-      <div class="demo-stage">
-        <div class="demo-hole" id="demoHole"></div>
-        <div class="stage-label" id="stageLabel"></div>
-      </div>
-      <div class="demo-controls">
-        <div class="row">
-          <label>洞口大小：<b id="sizeVal">3 / 10 · 出生期</b></label>
-          <input type="range" id="sizeSlider" min="1" max="10" value="3" step="1">
+    <!-- ==========================================
+         视图 1：主页与 20 关选关大厅
+         ========================================== -->
+    <section id="home-screen" class="flex flex-col w-full h-full px-4 pt-5 pb-4 justify-between">
+      <!-- 顶部 Logo 与总进度卡片 -->
+      <div class="flex flex-col items-center shrink-0">
+        <div class="float-slow flex items-center gap-2 text-4xl mb-1 drop-shadow-sm">
+          <span>🍰</span>
+          <span>🧁</span>
+          <span>🍩</span>
         </div>
-        <div class="row">
-          <label>累计质量：<b id="massVal">0</b> / 99（点击绿色甜品模拟吞下入洞）</label>
-          <div class="massbar"><div id="massFill"></div></div>
+        <h1 class="text-[28px] sm:text-3xl font-black text-[#6E472B] tracking-wider drop-shadow-[0_2px_0_#FFFFFF]">
+          奶油甜点消消卡
+        </h1>
+        <p class="text-xs font-bold text-[#B08968] mt-0.5 tracking-widest">
+          CREAM DESSERT MATCH
+        </p>
+
+        <!-- 进度汇总条 -->
+        <div class="w-full mt-4 bg-white/90 border-2 border-[#F2DEC6] rounded-3xl p-3.5 shadow-[0_4px_0_#E8CEB2]">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-[#7A5230] mb-2">
+            <span id="home-progress-text">已通关 0 / 40 关</span>
+            <span class="flex items-center gap-1 bg-[#FFF6DC] border border-[#F5D98B] px-2.5 py-0.5 rounded-full text-[#B57B00]">
+              <span>⭐</span>
+              <span id="home-stars-text">0</span>
+              <span class="text-[#C9A044]">/ 120</span>
+            </span>
+          </div>
+          <!-- 进度条 -->
+          <div class="w-full h-3 bg-[#F4E3CE] rounded-full overflow-hidden border border-[#E6CEB2]">
+            <div id="home-progress-bar" class="h-full bg-gradient-to-r from-[#FF9EB0] to-[#FFD166] rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
         </div>
-        <div class="obj-list" id="objList"></div>
       </div>
-    </div>
-  </div>
-</section>
 
-<!-- 玩家互吞 -->
-<section id="pvp">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="eyebrow">Player vs Player</div>
-      <h2>玩家黑洞互吞规则</h2>
-    </div>
-    <div class="pvp">
-      <div class="card case good reveal">
-        <h3>你比对方大 → 追着吞</h3>
-        <div class="vs">
-          <span class="hole-mini" style="width:26px;height:26px"></span>
-          <span style="color:var(--faint);font-size:12px">vs</span>
-          <span class="hole-mini" style="width:54px;height:54px"></span>
+      <!-- 中间可滚动的 40 关选关网格（含两季切换标签） -->
+      <div class="flex-1 min-h-0 my-3.5 bg-white/65 border-2 border-[#F2DEC6] rounded-3xl p-3.5 flex flex-col shadow-inner">
+        <!-- 季数切换标签栏 -->
+        <div class="grid grid-cols-2 gap-1.5 bg-[#F4E3CE]/80 p-1 rounded-2xl mb-2.5 shrink-0 border border-[#E8CEB2]">
+          <button id="tab-season-1" class="py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all bg-white text-[#7A5230] shadow-sm">
+            第一季：基础奶油 (1-20)
+          </button>
+          <button id="tab-season-2" class="py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all text-[#9C7654]">
+            第二季：巧冰派对 (21-40)
+          </button>
         </div>
-        <p>接触即可把对方整个吸入，获得大量质量，是中后期拉开差距最快的方式。对方被吞后：经典模式计其出局质量分，大逃杀模式直接淘汰、不可复活。</p>
-      </div>
-      <div class="card case bad reveal">
-        <h3>对方比你大 → 绕开跑</h3>
-        <div class="vs">
-          <span class="hole-mini" style="width:54px;height:54px"></span>
-          <span style="color:var(--faint);font-size:12px">vs</span>
-          <span class="hole-mini" style="width:26px;height:26px"></span>
+
+        <div class="flex items-center justify-between mb-2 px-1 shrink-0">
+          <span id="season-subtitle" class="text-xs font-bold text-[#8C6442]">📋 选择关卡</span>
+          <button id="btn-home-sound" aria-label="切换音效" class="text-xs font-bold text-[#8C6442] bg-white border border-[#E8D2BA] px-2.5 py-1 rounded-full shadow-sm active:scale-95">
+            🔊 音效开
+          </button>
         </div>
-        <p>被大黑洞碰到就会被吞掉，前期不要贴身抢食。利用摊位间隙绕行，先在外围捡小甜食发育，不要往地图中央挤。</p>
-      </div>
-      <div class="card case tie reveal">
-        <h3>大小接近 → 互相卡位</h3>
-        <div class="vs">
-          <span class="hole-mini" style="width:40px;height:40px"></span>
-          <span style="color:var(--faint);font-size:12px">vs</span>
-          <span class="hole-mini" style="width:40px;height:40px"></span>
+
+        <div id="level-grid" class="soft-scroll grid grid-cols-4 gap-2.5 overflow-y-auto pr-1 pb-2 flex-1 content-start">
+          <!-- JS 动态渲染当前季 20 个关卡按钮 -->
         </div>
-        <p>谁也吃不掉谁，碰撞只会互相推开。此时优先抢同一片甜品区的甜食，靠多吃一口拉开体型差，再反吞对手。</p>
+      </div>
+
+      <!-- 底部主按钮：继续挑战当前最高解锁关卡 -->
+      <div class="shrink-0 flex flex-col gap-2">
+        <button id="btn-continue" class="w-full py-3.5 rounded-2xl bg-[#FF8FA3] border-2 border-[#F27289] shadow-[0_5px_0_#D95B72] active:translate-y-1 active:shadow-[0_1px_0_#D95B72] transition-all text-white font-black text-lg tracking-wide flex items-center justify-center gap-2">
+          <span>▶</span>
+          <span id="btn-continue-text">继续挑战 第 1 关</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         视图 2：核心三消游戏界面
+         ========================================== -->
+    <section id="game-screen" class="hidden flex-col justify-between w-full h-full px-3 py-3 sm:px-4 sm:py-4">
+      <!-- 顶部信息栏 -->
+      <header class="flex items-center justify-between gap-2 z-20 shrink-0">
+        <div class="flex items-center gap-1.5">
+          <!-- 返回主页按钮 -->
+          <button id="btn-go-home" aria-label="返回主页" class="w-9 h-9 rounded-2xl bg-white border-2 border-[#F2DEC6] shadow-[0_3px_0_#E5C8A8] active:translate-y-0.5 flex items-center justify-center text-base">
+            🏠
+          </button>
+          <div class="bg-[#FF8FA3] text-white font-bold px-3 py-1.5 rounded-2xl shadow-[0_3px_0_#E06D82] text-sm tracking-wide">
+            第 <span id="level-num">1</span> 关
+          </div>
+          <div class="bg-white/90 border-2 border-[#F2DEC6] text-[#7A5230] font-bold px-2.5 py-1.5 rounded-2xl text-xs sm:text-sm flex items-center gap-1 shadow-sm">
+            <span>🍰</span>
+            <span id="remain-count" class="text-[#E86A82]">24</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- 音效开关 -->
+          <button id="btn-sound" aria-label="切换音效" class="w-9 h-9 rounded-2xl bg-white border-2 border-[#F2DEC6] shadow-[0_3px_0_#E5C8A8] active:translate-y-0.5 flex items-center justify-center text-base text-[#7A5230]">
+            🔊
+          </button>
+          <!-- 重新开始按钮 -->
+          <button id="btn-restart-top" aria-label="重新开始" class="px-2.5 h-9 rounded-2xl bg-[#FFE5B4] border-2 border-[#F2C98A] shadow-[0_3px_0_#DFB06B] active:translate-y-0.5 text-xs font-bold text-[#7A5230]">
+            重开
+          </button>
+        </div>
+      </header>
+
+      <!-- 中间卡牌叠放区 -->
+      <main class="relative flex-1 w-full flex items-center justify-center my-1 overflow-hidden">
+        <div id="board-stage" class="relative w-full h-full flex items-center justify-center">
+          <!-- 动态生成堆叠卡牌 -->
+        </div>
+      </main>
+
+      <!-- 底部操作区：暂存区 + 7格收集槽 + 道具栏 -->
+      <footer class="w-full flex flex-col items-center gap-2 z-20 shrink-0 pb-1">
+        <!-- 暂存区（“移出3张”道具触发时显示） -->
+        <div id="holding-area" class="w-full min-h-[54px] flex items-center justify-center gap-2 px-2 transition-all"></div>
+
+        <!-- 7格木质奶油收集槽 -->
+        <div class="w-full bg-[#E8C59B] p-2 rounded-2xl border-2 border-[#CFA372] shadow-[0_5px_0_#B88A58,inset_0_2px_4px_rgba(120,75,30,0.2)]">
+          <div id="tray-grid" class="grid grid-cols-7 gap-1.5 w-full aspect-[7/1.12]">
+            <div class="tray-slot bg-[#D5AE80]/70 rounded-xl border border-[#C39867]/60 flex items-center justify-center"></div>
+            <div class="tray-slot bg-[#D5AE80]/70 rounded-xl border border-[#C39867]/60 flex items-center justify-center"></div>
+            <div class="tray-slot bg-[#D5AE80]/70 rounded-xl border border-[#C39867]/60 flex items-center justify-center"></div>
+            <div class="tray-slot bg-[#D5AE80]/70 rounded-xl border border-[#C39867]/60 flex items-center justify-center"></div>
+            <div class="tray-slot bg-[#D5AE80]/70 rounded-xl border border-[#C39867]/60 flex items-center justify-center"></div>
+            <div class="tray-slot bg-[#D5AE80]/70 rounded-xl border border-[#C39867]/60 flex items-center justify-center"></div>
+            <div class="tray-slot bg-[#D5AE80]/70 rounded-xl border border-[#C39867]/60 flex items-center justify-center"></div>
+          </div>
+        </div>
+
+        <!-- 三个辅助道具按钮 -->
+        <div class="grid grid-cols-3 gap-2.5 w-full pt-0.5">
+          <button id="btn-undo" class="relative flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl bg-[#A8DADC] border-2 border-[#84C3C6] shadow-[0_4px_0_#6BA9AC] active:translate-y-0.5 disabled:opacity-45 disabled:pointer-events-none text-[#274C5E] font-bold text-sm">
+            <span>↩️</span>
+            <span>撤回</span>
+            <span id="badge-undo" class="absolute -top-1.5 -right-1 w-5 h-5 rounded-full bg-[#FF6B8B] text-white text-xs flex items-center justify-center border border-white shadow">1</span>
+          </button>
+
+          <button id="btn-remove" class="relative flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl bg-[#FFD166] border-2 border-[#F0B93B] shadow-[0_4px_0_#D49E24] active:translate-y-0.5 disabled:opacity-45 disabled:pointer-events-none text-[#6B4C0A] font-bold text-sm">
+            <span>📤</span>
+            <span>移出</span>
+            <span id="badge-remove" class="absolute -top-1.5 -right-1 w-5 h-5 rounded-full bg-[#FF6B8B] text-white text-xs flex items-center justify-center border border-white shadow">1</span>
+          </button>
+
+          <button id="btn-shuffle" class="relative flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-2xl bg-[#CDB4DB] border-2 border-[#B392C6] shadow-[0_4px_0_#9673AA] active:translate-y-0.5 disabled:opacity-45 disabled:pointer-events-none text-[#4A2C5E] font-bold text-sm">
+            <span>🔀</span>
+            <span>洗牌</span>
+            <span id="badge-shuffle" class="absolute -top-1.5 -right-1 w-5 h-5 rounded-full bg-[#FF6B8B] text-white text-xs flex items-center justify-center border border-white shadow">1</span>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- 轻提示 Toast -->
+    <div id="toast-msg" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#5C3D2E]/90 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap">
+      提示信息
+    </div>
+
+    <!-- 胜利 / 失败 / 确认弹窗遮罩 -->
+    <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-[#4A321F]/55 backdrop-blur-[2px] flex items-center justify-center p-5">
+      <div class="modal-pop w-full max-w-[340px] bg-[#FFFDF8] rounded-3xl border-4 border-[#F3D7B6] p-6 text-center shadow-2xl">
+        <div id="modal-emoji" class="text-5xl mb-2">🎉</div>
+        <h2 id="modal-title" class="text-2xl font-black text-[#6E472B] mb-1">通关成功！</h2>
+        <!-- 星级展示容器（通关弹窗使用） -->
+        <div id="modal-stars" class="hidden flex items-center justify-center gap-2 text-3xl my-2"></div>
+        <p id="modal-desc" class="text-sm text-[#9C7654] mb-5">所有甜点都已成功打包完毕~</p>
+        <div class="flex flex-col gap-2.5">
+          <button id="modal-primary-btn" class="w-full py-3 rounded-2xl bg-[#FF8FA3] border-2 border-[#F27289] shadow-[0_4px_0_#D95B72] active:translate-y-0.5 text-white font-bold text-base">
+            下一关
+          </button>
+          <button id="modal-secondary-btn" class="hidden w-full py-2.5 rounded-2xl bg-[#F5E6D3] border-2 border-[#E2C8A8] active:translate-y-0.5 text-[#7A5230] font-bold text-sm">
+            返回主页
+          </button>
+        </div>
       </div>
     </div>
+
   </div>
-</section>
 
-<!-- 硬性规则 -->
-<section>
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="eyebrow">Hard Limits</div>
-      <h2>其他硬性规则（容易被忽略）</h2>
-    </div>
-    <div class="flat-rules">
-      <div class="fr reveal">
-        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#45d6ff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg></span>
-        <p><b>地图边界：</b>黑洞不能出城，顶到边缘会被挡住，不要在边界浪费走位。</p>
-      </div>
-      <div class="fr reveal">
-        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#45d6ff" stroke-width="2"><path d="M12 3v18M5 8l7-5 7 5"/></svg></span>
-        <p><b>没有血量、技能和武器：</b>唯一对抗手段就是体型差，不存在攻击、回血或加速道具。</p>
-      </div>
-      <div class="fr reveal">
-        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#45d6ff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg></span>
-        <p><b>计时规则：</b>经典模式固定 2 分钟，时间到按质量排名；大逃杀不限时，以最后存活者结束；单人模式 2 分钟尽量吃完 100% 地图。</p>
-      </div>
-      <div class="fr reveal">
-        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#45d6ff" stroke-width="2"><path d="M12 3l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg></span>
-        <p><b>皮肤不加数值：</b>金币解锁的外观、特效只改样子，不改变洞口判定和速度，对战公平。</p>
-      </div>
-    </div>
-  </div>
-</section>
+  <script>
+    /**
+     * 奶油甜点消消卡 - 完整版（含两季 40 关选关 + 渐进解锁新甜点 + localStorage 存档）
+     */
+    const TOTAL_LEVELS = 40;
+    const STORAGE_KEY = 'cream_dessert_match_progress_v1';
 
-<!-- 实战要点 -->
-<section id="tips">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="eyebrow">Do &amp; Don't</div>
-      <h2>基于吞噬规则的实战要点</h2>
-    </div>
-    <div class="do-dont">
-      <div class="col do reveal">
-        <h3>应该做</h3>
-        <ul>
-          <li><span class="mk">✓</span><span>开局沿摊位连续吞糖果饼干，先把质量条推到第二阶段。</span></li>
-          <li><span class="mk">✓</span><span>同排的可乐、甜甜圈、蛋糕成串吃，路线不折返，效率最高。</span></li>
-          <li><span class="mk">✓</span><span>体型反超对手后立刻追击，一口吞掉拿大额质量。</span></li>
-          <li><span class="mk">✓</span><span>最后 30 秒转向整只蛋糕和冰淇淋车，单笔质量最能冲榜。</span></li>
-        </ul>
-      </div>
-      <div class="col dont reveal">
-        <h3>不要做</h3>
-        <ul>
-          <li><span class="mk">✕</span><span>前期硬啃大蛋糕 / 冰淇淋车：吃不动还卡住移动，白白浪费时间。</span></li>
-          <li><span class="mk">✕</span><span>贴着大黑洞抢食：被碰到直接出局或掉排名。</span></li>
-          <li><span class="mk">✕</span><span>满摊位乱跑捡零散糖果；固定一片甜品区扫荡比漂移更涨质量。</span></li>
-          <li><span class="mk">✕</span><span>忽略单人模式练路线：它是熟悉各阶段甜品体型的最好方式。</span></li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
+    // 1. 甜点图鉴配置：第一季基础奶油图标 + 第二季渐进解锁巧冰派对图标
+    const DESSERT_TYPES = [
+      // 基础图标（1-20关使用）
+      { id: 'shortcake', emoji: '🍰', tint: '#FFF0F3', name: '草莓蛋糕' },
+      { id: 'cupcake',   emoji: '🧁', tint: '#FDF0FF', name: '纸杯蛋糕' },
+      { id: 'cookie',    emoji: '🍪', tint: '#FAF3E8', name: '曲奇饼干' },
+      { id: 'strawberry',emoji: '🍓', tint: '#FFF1F2', name: '鲜甜草莓' },
+      { id: 'cherry',    emoji: '🍒', tint: '#FFEFF2', name: '樱桃' },
+      { id: 'dango',     emoji: '🍡', tint: '#F2FBF5', name: '糯米团子' },
+      { id: 'boba',      emoji: '🧋', tint: '#F7EFE6', name: '珍珠奶茶' },
+      { id: 'candy',     emoji: '🍬', tint: '#F3F0FF', name: '水果糖果' },
+      // 第二季 21-25关 解锁：巧克力 & 冰淇淋
+      { id: 'chocolate', emoji: '🍫', tint: '#EFE2D6', name: '巧克力' },
+      { id: 'softserve', emoji: '🍦', tint: '#F0F9FF', name: '甜筒冰淇淋' },
+      // 第二季 26-30关 解锁：甜甜圈 & 布丁
+      { id: 'donut',     emoji: '🍩', tint: '#FFF4E6', name: '草莓甜甜圈' },
+      { id: 'pudding',   emoji: '🍮', tint: '#FFFBEB', name: '焦糖布丁' },
+      // 第二季 31-40关 解锁：刨冰/圣代 & 牛角包
+      { id: 'shavedice', emoji: '🍧', tint: '#EAF8FF', name: '刨冰圣代' },
+      { id: 'croissant', emoji: '🥐', tint: '#FFF7ED', name: '金黄牛角包' }
+    ];
 
-<footer>
-  <div class="wrap">
-    <div class="sec-head" style="margin-bottom:6px">
-      <div class="eyebrow">Sources</div>
-      <h2 style="font-size:18px">规则参考来源</h2>
-    </div>
-    <div class="src">
-      <a href="https://www.appireview.com/io.voodoo.holeio">AppiReview — Hole.io 玩法机制与模式规则分析</a>
-      <a href="https://grokipedia.com/page/Hole.io">Grokipedia — Hole.io 模式：Classic / Battle Royale / Solo</a>
-      <a href="https://holegame.io/">HoleGame.io — 基础操作、2 分钟回合与互吞说明</a>
-      <a href="https://www.zgames.io/game/hole-io-game">ZGames.io — 三模式区别与手机版 AI 对手说明</a>
-      <a href="https://bizofgames.com/game/hole-io/">BizofGames — 玩家互吞与皮肤无加成规则</a>
-      <a href="https://en.wikipedia.org/wiki/Hole.io?oldformat=true">Wikipedia — Hole.io：过大物体会卡堵洞口、实时物理与重生规则</a>
-      <a href="https://thegamereview.org/hole-io">The Game Review — 物体坠落音效与物理手感体验描述</a>
-    </div>
-    <p class="foot-note">本页为原版《Hole.io》核心吞噬规则的图文整理；网页克隆版在人数、地图和模式命名上可能略有差异。</p>
-  </div>
-</footer>
+    // 每进入特定关卡时的“新甜点解锁”提示配置
+    const UNLOCK_TOASTS = {
+      21: '🎉 解锁新甜点：🍫 巧克力 & 🍦 冰淇淋！',
+      26: '🎉 解锁新甜点：🍩 甜甜圈 & 🍮 布丁！',
+      31: '🎉 解锁新甜点：🍧 刨冰圣代 & 🥐 牛角包！'
+    };
 
-<script>
-(function(){
-  // ===== 互动演示数据（size=解锁口径，mass=吞入质量）=====
-  var objects = [
-    {name:"糖果 / 棒棒糖", size:1, mass:2},
-    {name:"曲奇饼干 / 马卡龙", size:2, mass:3},
-    {name:"棉花糖 / 冰棍", size:3, mass:4},
-    {name:"罐装可乐 / 巧克力排", size:4, mass:6},
-    {name:"大杯奶茶 / 甜甜圈", size:5, mass:8},
-    {name:"纸杯蛋糕 / 华夫饼", size:6, mass:10},
-    {name:"生日蛋糕 / 千层蛋糕", size:7, mass:14},
-    {name:"婚礼蛋糕 / 冰淇淋车", size:9, mass:22},
-    {name:"比你小的甜品黑洞", size:10, mass:30, pvp:true}
-  ];
-  var eaten = {};
-  var mass = 0;
-  var extra = 0;
-  var slider = document.getElementById("sizeSlider");
-  var list = document.getElementById("objList");
-  var hole = document.getElementById("demoHole");
-  var sizeVal = document.getElementById("sizeVal");
-  var stageLabel = document.getElementById("stageLabel");
-  var massVal = document.getElementById("massVal");
-  var massFill = document.getElementById("massFill");
+    // 2. 存档管理（自动保存已解锁关卡和每关星数）
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const data = JSON.parse(raw);
+          return {
+            maxUnlocked: Math.min(TOTAL_LEVELS, Math.max(1, Number(data.maxUnlocked) || 1)),
+            stars: data.stars && typeof data.stars === 'object' ? data.stars : {}
+          };
+        }
+      } catch (e) {
+        console.warn('读取存档失败，使用默认进度', e);
+      }
+      return { maxUnlocked: 1, stars: {} };
+    }
 
-  function stage(s){
-    if(s<=3) return "出生期 · 先捡糖果小食";
-    if(s<=6) return "成长期 · 可以喝可乐吃甜点";
-    return "巨兽期 · 整只蛋糕都能吞";
-  }
-  function pop(text){
-    var stage = document.querySelector(".demo-stage");
-    var p = document.createElement("span");
-    p.className = "pop";
-    p.textContent = text;
-    p.style.left = (42 + Math.random()*16) + "%";
-    p.style.top = (36 + Math.random()*20) + "%";
-    stage.appendChild(p);
-    setTimeout(function(){ p.remove(); }, 900);
-  }
-  function render(){
-    var s = parseInt(slider.value,10);
-    var d = 40 + s*22 + extra*3;
-    hole.style.width = d+"px";
-    hole.style.height = d+"px";
-    sizeVal.textContent = s+" / 10 · "+(s<=3?"出生期":s<=6?"成长期":"巨兽期");
-    stageLabel.textContent = "当前阶段：" + stage(s);
-    massVal.textContent = mass;
-    massFill.style.width = Math.min(100, mass) + "%";
-    list.innerHTML = "";
-    objects.forEach(function(o, idx){
-      if(eaten[idx]) return;
-      var ok = o.size <= s;
-      var row = document.createElement("div");
-      row.className = "obj " + (ok ? "ok" : "lock");
-      var name = document.createElement("span");
-      name.className = "oname";
-      name.textContent = o.name + (o.pvp ? "（互吞目标）" : "");
-      var state = document.createElement("span");
-      state.className = "ostate";
-      state.textContent = ok ? "点击吞噬 +" + o.mass : "太大 · 锁着";
-      row.appendChild(name);
-      row.appendChild(state);
-      row.addEventListener("click", function(){
-        if(ok){
-          eaten[idx] = true;
-          mass += o.mass;
-          extra += 1;
-          row.classList.add("eaten");
-          pop("+" + o.mass);
-          render();
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch (e) {
+        console.warn('保存存档失败', e);
+      }
+    }
+
+    let progress = loadProgress();
+    let currentHomeSeason = progress.maxUnlocked >= 21 ? 2 : 1;
+
+    // 3. Web Audio API 合成音效
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTap() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      }
+
+      playMatch(combo = 1) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const baseFreq = 523.25 * Math.min(1.5, 1 + (combo - 1) * 0.06);
+        [baseFreq, baseFreq * 1.25, baseFreq * 1.5].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.055);
+          gain.gain.setValueAtTime(0.2, now + i * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.25);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.055);
+          osc.stop(now + i * 0.055 + 0.26);
+        });
+      }
+
+      playPowerup() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.16);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+
+      playWin() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+          gain.gain.setValueAtTime(0.22, now + idx * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.35);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.1);
+          osc.stop(now + idx * 0.1 + 0.36);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    // 4. 粒子特效系统
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let particles = [];
+
+    function resizeFxCanvas() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeFxCanvas);
+    resizeFxCanvas();
+
+    function spawnBurst(x, y) {
+      const palette = ['#FFD166', '#FF8FA3', '#A8DADC', '#CDB4DB', '#FFFFFF'];
+      for (let i = 0; i < 16; i++) {
+        const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.3;
+        const speed = 2.4 + Math.random() * 4.2;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 4 + Math.random() * 4,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          alpha: 1,
+          gravity: 0.18
+        });
+      }
+    }
+
+    function updateAndDrawParticles() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.alpha -= 0.03;
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        fxCtx.save();
+        fxCtx.globalAlpha = p.alpha;
+        fxCtx.fillStyle = p.color;
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fxCtx.fill();
+        fxCtx.restore();
+      }
+      requestAnimationFrame(updateAndDrawParticles);
+    }
+    requestAnimationFrame(updateAndDrawParticles);
+
+    // 5. 页面视图元素与状态
+    const homeScreen = document.getElementById('home-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const levelGrid = document.getElementById('level-grid');
+    const boardStage = document.getElementById('board-stage');
+    const trayGrid = document.getElementById('tray-grid');
+    const holdingArea = document.getElementById('holding-area');
+    const toastEl = document.getElementById('toast-msg');
+
+    const state = {
+      level: 1,
+      cards: [],
+      tray: [],
+      holding: [],
+      history: [],
+      combo: 0,
+      powerups: { undo: 1, remove: 1, shuffle: 1 },
+      usedPowerupsCount: 0, // 用于结算评星：未使用道具或少用道具拿3星
+      isAnimating: false,
+      cardW: 52,
+      cardH: 60
+    };
+
+    // 轻提示
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.style.opacity = '0';
+      }, 1600);
+    }
+
+    // 同步音效按钮文字
+    function syncSoundButtons() {
+      const icon = sfx.muted ? '🔇' : '🔊';
+      document.getElementById('btn-sound').textContent = icon;
+      document.getElementById('btn-home-sound').textContent = sfx.muted ? '🔇 音效关' : '🔊 音效开';
+    }
+
+    function toggleSound() {
+      sfx.muted = !sfx.muted;
+      syncSoundButtons();
+      showToast(sfx.muted ? '已静音' : '已开启音效');
+    }
+
+    document.getElementById('btn-sound').addEventListener('click', toggleSound);
+    document.getElementById('btn-home-sound').addEventListener('click', toggleSound);
+
+    // 6. 主页渲染与视图切换
+    function syncSeasonTabs() {
+      const tab1 = document.getElementById('tab-season-1');
+      const tab2 = document.getElementById('tab-season-2');
+      const subtitle = document.getElementById('season-subtitle');
+
+      if (currentHomeSeason === 1) {
+        tab1.className = 'py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all bg-white text-[#7A5230] shadow-sm';
+        tab2.className = 'py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all text-[#9C7654]';
+        subtitle.textContent = '🍰 基础奶油（1-20关）';
+      } else {
+        tab2.className = 'py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all bg-white text-[#6B3E26] shadow-sm';
+        tab1.className = 'py-1.5 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all text-[#9C7654]';
+        subtitle.textContent = '🍫 巧冰派对（21-40关）';
+      }
+    }
+
+    function renderHomeScreen() {
+      const completedCount = Object.keys(progress.stars).filter(k => progress.stars[k] > 0).length;
+      const totalStars = Object.values(progress.stars).reduce((sum, s) => sum + (Number(s) || 0), 0);
+
+      document.getElementById('home-progress-text').textContent = `已通关 ${completedCount} / ${TOTAL_LEVELS} 关`;
+      document.getElementById('home-stars-text').textContent = totalStars;
+      document.getElementById('home-progress-bar').style.width = `${(completedCount / TOTAL_LEVELS) * 100}%`;
+
+      const targetLevel = progress.maxUnlocked;
+      document.getElementById('btn-continue-text').textContent =
+        completedCount >= TOTAL_LEVELS ? `重温第 ${TOTAL_LEVELS} 关` : `继续挑战 第 ${targetLevel} 关`;
+
+      syncSeasonTabs();
+      levelGrid.innerHTML = '';
+
+      const startLvl = currentHomeSeason === 1 ? 1 : 21;
+      const endLvl = currentHomeSeason === 1 ? 20 : 40;
+
+      for (let i = startLvl; i <= endLvl; i++) {
+        const starCount = progress.stars[i] || 0;
+        const isCompleted = starCount > 0;
+        const isUnlocked = i <= progress.maxUnlocked;
+        const isCurrent = i === progress.maxUnlocked && !isCompleted;
+
+        const btn = document.createElement('button');
+        btn.className = 'relative aspect-square rounded-2xl flex flex-col items-center justify-center font-bold transition-transform active:scale-95 border-2';
+
+        if (!isUnlocked) {
+          btn.disabled = true;
+          btn.className += ' bg-[#EFE2D3] border-[#DECBB7] text-[#B49B82] cursor-not-allowed';
+          btn.innerHTML = `<span class="text-lg">🔒</span><span class="text-[11px] opacity-80">${i}</span>`;
+        } else if (isCurrent) {
+          btn.className += ' bg-[#FF8FA3] border-[#F27289] text-white level-current-pulse';
+          btn.innerHTML = `<span class="text-lg font-black leading-none">${i}</span><span class="text-[10px] mt-0.5 bg-white/25 px-1.5 rounded-full">当前</span>`;
+          btn.addEventListener('click', () => openLevel(i));
+        } else if (isCompleted) {
+          btn.className += ' bg-[#FFFDF8] border-[#F2D3A0] text-[#7A5230] shadow-[0_3px_0_#E2C18C]';
+          const starsHtml = '⭐'.repeat(starCount);
+          btn.innerHTML = `<span class="text-lg font-black leading-none">${i}</span><span class="text-[10px] mt-0.5 tracking-tighter">${starsHtml}</span>`;
+          btn.addEventListener('click', () => openLevel(i));
         } else {
-          row.classList.add("shake");
-          setTimeout(function(){ row.classList.remove("shake"); }, 380);
+          btn.className += ' bg-white border-[#F2DEC6] text-[#7A5230] shadow-[0_3px_0_#E5C8A8]';
+          btn.innerHTML = `<span class="text-lg font-black leading-none">${i}</span>`;
+          btn.addEventListener('click', () => openLevel(i));
+        }
+
+        levelGrid.appendChild(btn);
+      }
+    }
+
+    document.getElementById('tab-season-1').addEventListener('click', () => {
+      sfx.playTap();
+      currentHomeSeason = 1;
+      renderHomeScreen();
+    });
+
+    document.getElementById('tab-season-2').addEventListener('click', () => {
+      sfx.playTap();
+      currentHomeSeason = 2;
+      renderHomeScreen();
+    });
+
+    function showHomeScreen() {
+      hideModal();
+      gameScreen.classList.add('hidden');
+      gameScreen.classList.remove('flex');
+      homeScreen.classList.remove('hidden');
+      homeScreen.classList.add('flex');
+      currentHomeSeason = state.level >= 21 ? 2 : 1;
+      renderHomeScreen();
+    }
+
+    function openLevel(level) {
+      sfx.playTap();
+      homeScreen.classList.add('hidden');
+      homeScreen.classList.remove('flex');
+      gameScreen.classList.remove('hidden');
+      gameScreen.classList.add('flex');
+      startLevel(level);
+    }
+
+    document.getElementById('btn-continue').addEventListener('click', () => {
+      openLevel(progress.maxUnlocked);
+    });
+
+    // 7. 40关递进布局生成器（确保每关牌数严格是 3 的倍数，第二季层数更丰富）
+    function generateLevelLayout(level) {
+      const positions = [];
+
+      if (level === 1) {
+        // 第1关：24张，轻松上手
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 4; c++) positions.push({ layer: 0, gx: c * 1.15, gy: r * 1.15 });
+        }
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) positions.push({ layer: 1, gx: 0.55 + c * 1.15, gy: 0.3 + r * 1.05 });
+        }
+        positions.push({ layer: 2, gx: 1.1, gy: 1.35 }, { layer: 2, gx: 2.3, gy: 1.35 }, { layer: 2, gx: 1.7, gy: 0.35 });
+      } else if (level <= 3) {
+        // 第2~3关：36张，3层错位甜点盒
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 4; c++) positions.push({ layer: 0, gx: c * 1.12, gy: r * 1.1 });
+        }
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 3; c++) positions.push({ layer: 1, gx: 0.56 + c * 1.12, gy: r * 1.1 });
+        }
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 4; c++) positions.push({ layer: 2, gx: c * 1.12, gy: 0.55 + r * 1.65 });
+        }
+      } else {
+        // 第4~20关：39 ~ 66张；第二季 21~40关：60 ~ 78张，更丰富的叠层
+        const totalCards = level <= 20
+          ? Math.min(66, 39 + Math.floor(level / 2) * 3)
+          : Math.min(78, 60 + Math.floor((level - 20) / 3) * 3);
+
+        const layers = [
+          // 底层 4x5 = 20
+          () => {
+            const arr = [];
+            for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) arr.push({ layer: 0, gx: c * 1.05, gy: r * 1.08 });
+            return arr;
+          },
+          // 第1层 4x4 = 16
+          () => {
+            const arr = [];
+            for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) arr.push({ layer: 1, gx: 0.52 + c * 1.05, gy: r * 1.08 });
+            return arr;
+          },
+          // 第2层 3x4 = 12
+          () => {
+            const arr = [];
+            for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) arr.push({ layer: 2, gx: 0.52 + c * 1.05, gy: 0.54 + r * 1.08 });
+            return arr;
+          },
+          // 第3层 3x3 = 9
+          () => {
+            const arr = [];
+            for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) arr.push({ layer: 3, gx: 1.05 + c * 1.05, gy: 0.54 + r * 1.08 });
+            return arr;
+          },
+          // 第4~5层 中心十字塔 = 9
+          () => [
+            { layer: 4, gx: 1.57, gy: 1.08 }, { layer: 4, gx: 2.62, gy: 1.08 },
+            { layer: 4, gx: 1.57, gy: 2.16 }, { layer: 4, gx: 2.62, gy: 2.16 },
+            { layer: 4, gx: 2.1,  gy: 1.62 },
+            { layer: 5, gx: 1.69, gy: 1.2 },  { layer: 5, gx: 2.5,  gy: 1.2 },
+            { layer: 5, gx: 1.69, gy: 2.04 }, { layer: 5, gx: 2.5,  gy: 2.04 }
+          ],
+          // 第二季额外顶层叠牌 = 12
+          () => {
+            const arr = [];
+            for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) arr.push({ layer: 6, gx: 0.52 + c * 1.05, gy: 1.08 + r * 1.08 });
+            arr.push(
+              { layer: 7, gx: 1.05, gy: 1.62 }, { layer: 7, gx: 2.1, gy: 1.62 },
+              { layer: 7, gx: 3.15, gy: 1.62 }, { layer: 8, gx: 2.1, gy: 1.62 }
+            );
+            return arr;
+          }
+        ];
+        for (const fn of layers) positions.push(...fn());
+        positions.length = totalCards;
+      }
+
+      return positions;
+    }
+
+    // 启动某一关
+    function startLevel(level) {
+      state.level = level;
+      state.tray = [];
+      state.holding = [];
+      state.history = [];
+      state.combo = 0;
+      state.usedPowerupsCount = 0;
+      state.isAnimating = false;
+      state.powerups = { undo: 1, remove: 1, shuffle: 1 };
+
+      const layout = generateLevelLayout(level);
+      const tripleCount = layout.length / 3;
+
+      // 渐进解锁图案池
+      let typeLimit = 6;
+      if (level <= 3) typeLimit = 6;
+      else if (level <= 20) typeLimit = 8;      // 第一季：8种基础奶油图标
+      else if (level <= 25) typeLimit = 10;     // 21-25关：+ 巧克力 & 冰淇淋
+      else if (level <= 30) typeLimit = 12;     // 26-30关：+ 甜甜圈 & 布丁
+      else typeLimit = DESSERT_TYPES.length;    // 31-40关：+ 刨冰圣代 & 牛角包
+
+      const availableTypes = DESSERT_TYPES.slice(0, typeLimit);
+
+      let pool = [];
+      for (let i = 0; i < tripleCount; i++) {
+        const t = availableTypes[i % availableTypes.length];
+        pool.push(t, t, t);
+      }
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      state.cards = layout.map((pos, idx) => ({
+        uid: `card_${idx}_${Date.now()}`,
+        type: pool[idx],
+        layer: pos.layer,
+        gx: pos.gx,
+        gy: pos.gy,
+        removed: false,
+        locked: false
+      }));
+
+      updateOcclusion();
+      renderAll();
+
+      // 若该关卡解锁了新甜点，弹出简短提示
+      if (UNLOCK_TOASTS[level]) {
+        setTimeout(() => showToast(UNLOCK_TOASTS[level]), 280);
+      }
+    }
+
+    // 自适应棋盘尺寸计算
+    function computeBoardMetrics() {
+      const stageRect = boardStage.getBoundingClientRect();
+      if (state.cards.length === 0 || stageRect.width === 0) return { offsetX: 0, offsetY: 0 };
+
+      let maxGx = 0, maxGy = 0;
+      state.cards.forEach(c => {
+        if (c.gx > maxGx) maxGx = c.gx;
+        if (c.gy > maxGy) maxGy = c.gy;
+      });
+
+      const cols = maxGx + 1.1;
+      const rows = maxGy + 1.15;
+      let cardW = Math.min(Math.floor((stageRect.width - 14) / cols), Math.floor((stageRect.height - 14) / rows / 1.14), 66);
+      cardW = Math.max(cardW, 42);
+      const cardH = Math.floor(cardW * 1.14);
+
+      state.cardW = cardW;
+      state.cardH = cardH;
+
+      return {
+        offsetX: Math.max(4, (stageRect.width - (maxGx + 1) * cardW) / 2),
+        offsetY: Math.max(4, (stageRect.height - (maxGy + 1) * cardH) / 2)
+      };
+    }
+
+    function renderBoard() {
+      const { offsetX, offsetY } = computeBoardMetrics();
+      boardStage.innerHTML = '';
+
+      const sorted = [...state.cards]
+        .filter(c => !c.removed)
+        .sort((a, b) => a.layer - b.layer || a.gy - b.gy);
+
+      sorted.forEach(card => {
+        const el = document.createElement('div');
+        el.className = `tile-card ${card.locked ? 'locked' : 'unlocked'}`;
+        el.style.width = `${state.cardW - 3}px`;
+        el.style.height = `${state.cardH - 3}px`;
+        el.style.left = `${offsetX + card.gx * state.cardW}px`;
+        el.style.top = `${offsetY + card.gy * state.cardH - card.layer * 2}px`;
+        el.style.zIndex = 10 + card.layer * 10;
+        el.style.background = `linear-gradient(180deg, #FFFFFF 0%, ${card.type.tint} 100%)`;
+        el.innerHTML = `<span style="font-size:${Math.floor(state.cardW * 0.54)}px; line-height:1;">${card.type.emoji}</span>`;
+
+        if (!card.locked) {
+          el.addEventListener('click', () => handleBoardCardClick(card, el));
+        }
+        boardStage.appendChild(el);
+      });
+    }
+
+    function renderTray() {
+      const slots = trayGrid.querySelectorAll('.tray-slot');
+      slots.forEach((slot, idx) => {
+        slot.innerHTML = '';
+        const item = state.tray[idx];
+        if (item) {
+          const cardEl = document.createElement('div');
+          cardEl.className = 'tray-card';
+          cardEl.style.background = `linear-gradient(180deg, #FFFFFF 0%, ${item.type.tint} 100%)`;
+          cardEl.innerHTML = `<span class="text-2xl sm:text-3xl leading-none">${item.type.emoji}</span>`;
+          slot.appendChild(cardEl);
         }
       });
-      list.appendChild(row);
-    });
-  }
-  slider.addEventListener("input", render);
-  render();
+    }
 
-  // ===== 滚动显现 =====
-  var io = new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+    function renderHoldingArea() {
+      holdingArea.innerHTML = '';
+      state.holding.forEach(item => {
+        const el = document.createElement('button');
+        el.className = 'w-12 h-14 rounded-xl border-2 border-[#F0B93B] shadow-[0_3px_0_#D49E24] active:translate-y-0.5 flex items-center justify-center transition-transform';
+        el.style.background = `linear-gradient(180deg, #FFFFFF 0%, ${item.type.tint} 100%)`;
+        el.innerHTML = `<span class="text-2xl leading-none">${item.type.emoji}</span>`;
+        el.addEventListener('click', () => handleHoldingCardClick(item, el));
+        holdingArea.appendChild(el);
+      });
+    }
+
+    function updateHUD() {
+      const boardRemain = state.cards.filter(c => !c.removed).length;
+      document.getElementById('level-num').textContent = state.level;
+      document.getElementById('remain-count').textContent = boardRemain + state.holding.length + state.tray.length;
+
+      document.getElementById('badge-undo').textContent = state.powerups.undo;
+      document.getElementById('badge-remove').textContent = state.powerups.remove;
+      document.getElementById('badge-shuffle').textContent = state.powerups.shuffle;
+
+      document.getElementById('btn-undo').disabled = state.powerups.undo <= 0 || state.history.length === 0;
+      document.getElementById('btn-remove').disabled = state.powerups.remove <= 0 || state.tray.length === 0;
+      document.getElementById('btn-shuffle').disabled = state.powerups.shuffle <= 0 || boardRemain <= 1;
+    }
+
+    function renderAll() {
+      renderBoard();
+      renderTray();
+      renderHoldingArea();
+      updateHUD();
+    }
+
+    function handleBoardCardClick(card, domEl) {
+      if (state.isAnimating || card.locked || card.removed || state.tray.length >= 7) return;
+      sfx.playTap();
+      state.isAnimating = true;
+
+      state.history.push({ cardUid: card.uid, prevTray: state.tray.map(t => ({ ...t })) });
+      card.removed = true;
+      updateOcclusion();
+
+      const insertIdx = findTrayInsertIndex(card.type.id);
+      const rect = domEl.getBoundingClientRect();
+      renderBoard();
+
+      animateCardToTray(card, rect, insertIdx, () => {
+        state.tray.splice(insertIdx, 0, { uid: card.uid, type: card.type });
+        renderTray();
+        updateHUD();
+        checkTrayMatchAndStatus();
+      });
+    }
+
+    function handleHoldingCardClick(item, domEl) {
+      if (state.isAnimating) return;
+      if (state.tray.length >= 7) {
+        showToast('收集槽已满，先消除一组再放回~');
+        return;
+      }
+      sfx.playTap();
+      state.isAnimating = true;
+      state.history = [];
+      state.holding = state.holding.filter(h => h.uid !== item.uid);
+
+      const insertIdx = findTrayInsertIndex(item.type.id);
+      const rect = domEl.getBoundingClientRect();
+      renderHoldingArea();
+
+      animateCardToTray(item, rect, insertIdx, () => {
+        state.tray.splice(insertIdx, 0, { uid: item.uid, type: item.type });
+        renderTray();
+        updateHUD();
+        checkTrayMatchAndStatus();
+      });
+    }
+
+    function findTrayInsertIndex(typeId) {
+      let lastIdx = -1;
+      for (let i = 0; i < state.tray.length; i++) {
+        if (state.tray[i].type.id === typeId) lastIdx = i;
+      }
+      return lastIdx !== -1 ? lastIdx + 1 : state.tray.length;
+    }
+
+    function animateCardToTray(card, startRect, targetSlotIdx, onComplete) {
+      const targetSlot = trayGrid.querySelectorAll('.tray-slot')[Math.min(targetSlotIdx, 6)];
+      const endRect = targetSlot.getBoundingClientRect();
+
+      const flyer = document.createElement('div');
+      flyer.className = 'tile-card flying-card';
+      flyer.style.left = `${startRect.left}px`;
+      flyer.style.top = `${startRect.top}px`;
+      flyer.style.width = `${startRect.width}px`;
+      flyer.style.height = `${startRect.height}px`;
+      flyer.style.background = `linear-gradient(180deg, #FFFFFF 0%, ${card.type.tint} 100%)`;
+      flyer.innerHTML = `<span class="text-2xl sm:text-3xl leading-none">${card.type.emoji}</span>`;
+      document.body.appendChild(flyer);
+
+      flyer.getBoundingClientRect();
+      flyer.style.left = `${endRect.left}px`;
+      flyer.style.top = `${endRect.top}px`;
+      flyer.style.width = `${endRect.width}px`;
+      flyer.style.height = `${endRect.height}px`;
+
+      setTimeout(() => {
+        flyer.remove();
+        onComplete();
+      }, 210);
+    }
+
+    function checkTrayMatchAndStatus() {
+      const counts = {};
+      state.tray.forEach(item => counts[item.type.id] = (counts[item.type.id] || 0) + 1);
+      const matchedId = Object.keys(counts).find(id => counts[id] >= 3);
+
+      if (matchedId) {
+        const matchIndices = [];
+        state.tray.forEach((item, idx) => {
+          if (item.type.id === matchedId && matchIndices.length < 3) matchIndices.push(idx);
+        });
+
+        const slots = trayGrid.querySelectorAll('.tray-slot');
+        matchIndices.forEach(idx => {
+          const dom = slots[idx]?.querySelector('.tray-card');
+          if (dom) {
+            dom.classList.add('matching-out');
+            const r = dom.getBoundingClientRect();
+            spawnBurst(r.left + r.width / 2, r.top + r.height / 2);
+          }
+        });
+
+        state.combo += 1;
+        sfx.playMatch(state.combo);
+
+        setTimeout(() => {
+          state.tray = state.tray.filter((_, idx) => !matchIndices.includes(idx));
+          state.history = [];
+          state.isAnimating = false;
+          renderTray();
+          updateHUD();
+          checkWinOrLose();
+        }, 250);
+      } else {
+        state.combo = 0;
+        state.isAnimating = false;
+        checkWinOrLose();
+      }
+    }
+
+    function checkWinOrLose() {
+      const boardRemain = state.cards.filter(c => !c.removed).length;
+      if (boardRemain === 0 && state.holding.length === 0 && state.tray.length === 0) {
+        // 计算星级（0~1次道具=3星，2次=2星，3次=1星）
+        const earnedStars = state.usedPowerupsCount <= 1 ? 3 : (state.usedPowerupsCount === 2 ? 2 : 1);
+        const prevStars = progress.stars[state.level] || 0;
+        progress.stars[state.level] = Math.max(prevStars, earnedStars);
+        if (state.level >= progress.maxUnlocked && state.level < TOTAL_LEVELS) {
+          progress.maxUnlocked = state.level + 1;
+        }
+        saveProgress();
+
+        sfx.playWin();
+        spawnBurst(window.innerWidth * 0.35, window.innerHeight * 0.4);
+        spawnBurst(window.innerWidth * 0.65, window.innerHeight * 0.4);
+
+        const isLast = state.level >= TOTAL_LEVELS;
+        showModal({
+          emoji: '🎂',
+          title: '通关成功！',
+          stars: earnedStars,
+          desc: isLast ? '恭喜你通关全部 40 关两季甜点挑战！' : `第 ${state.level} 关已解锁星级记录~`,
+          primaryText: isLast ? '返回主页' : '下一关',
+          secondaryText: isLast ? null : '返回主页',
+          onPrimary: () => {
+            hideModal();
+            if (isLast) showHomeScreen();
+            else startLevel(state.level + 1);
+          },
+          onSecondary: () => showHomeScreen()
+        });
+        return;
+      }
+
+      if (state.tray.length >= 7) {
+        showModal({
+          emoji: '🥺',
+          title: '槽位已满',
+          desc: '收集槽 7 格已满，再试一次吧~',
+          primaryText: '重新挑战',
+          secondaryText: '返回主页',
+          onPrimary: () => {
+            hideModal();
+            startLevel(state.level);
+          },
+          onSecondary: () => showHomeScreen()
+        });
+      }
+    }
+
+    // 8. 道具按钮事件
+    document.getElementById('btn-undo').addEventListener('click', () => {
+      if (state.isAnimating || state.powerups.undo <= 0 || state.history.length === 0) return;
+      const last = state.history.pop();
+      const target = state.cards.find(c => c.uid === last.cardUid);
+      if (!target) return;
+      sfx.playPowerup();
+      state.powerups.undo -= 1;
+      state.usedPowerupsCount += 1;
+      target.removed = false;
+      state.tray = last.prevTray;
+      updateOcclusion();
+      renderAll();
+      showToast('已撤回上一张卡牌');
     });
-  }, {threshold:0.08});
-  document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
-})();
-</script>
+
+    document.getElementById('btn-remove').addEventListener('click', () => {
+      if (state.isAnimating || state.powerups.remove <= 0 || state.tray.length === 0) return;
+      sfx.playPowerup();
+      state.powerups.remove -= 1;
+      state.usedPowerupsCount += 1;
+      const moved = state.tray.splice(0, Math.min(3, state.tray.length));
+      state.holding.push(...moved);
+      state.history = [];
+      renderAll();
+      showToast(`已移出 ${moved.length} 张卡牌到暂存区`);
+    });
+
+    document.getElementById('btn-shuffle').addEventListener('click', () => {
+      if (state.isAnimating || state.powerups.shuffle <= 0) return;
+      const remaining = state.cards.filter(c => !c.removed);
+      if (remaining.length <= 1) return;
+      sfx.playPowerup();
+      state.powerups.shuffle -= 1;
+      state.usedPowerupsCount += 1;
+      const types = remaining.map(c => c.type);
+      for (let i = types.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [types[i], types[j]] = [types[j], types[i]];
+      }
+      remaining.forEach((c, i) => c.type = types[i]);
+      renderBoard();
+      updateHUD();
+      showToast('已打乱剩余甜点排列！');
+    });
+
+    document.getElementById('btn-restart-top').addEventListener('click', () => {
+      showModal({
+        emoji: '🔄',
+        title: '重新开始本关？',
+        desc: '当前关卡进度将会重置。',
+        primaryText: '确定重开',
+        secondaryText: '继续游戏',
+        onPrimary: () => {
+          hideModal();
+          startLevel(state.level);
+        },
+        onSecondary: () => hideModal()
+      });
+    });
+
+    // 9. 弹窗控制
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalStars = document.getElementById('modal-stars');
+
+    function showModal({ emoji, title, stars = 0, desc, primaryText, secondaryText, onPrimary, onSecondary }) {
+      document.getElementById('modal-emoji').textContent = emoji;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+
+      if (stars > 0) {
+        modalStars.classList.remove('hidden');
+        modalStars.innerHTML = [1, 2, 3].map(n =>
+          `<span class="${n <= stars ? 'opacity-100 scale-110' : 'opacity-25 grayscale'}">⭐</span>`
+        ).join('');
+      } else {
+        modalStars.classList.add('hidden');
+      }
+
+      const pBtn = document.getElementById('modal-primary-btn');
+      const sBtn = document.getElementById('modal-secondary-btn');
+      pBtn.textContent = primaryText;
+      pBtn.onclick = onPrimary;
+
+      if (secondaryText) {
+        sBtn.textContent = secondaryText;
+        sBtn.classList.remove('hidden');
+        sBtn.onclick = onSecondary;
+      } else {
+        sBtn.classList.add('hidden');
+      }
+
+      modalOverlay.classList.remove('hidden');
+    }
+
+    function hideModal() {
+      modalOverlay.classList.add('hidden');
+    }
+
+    window.addEventListener('resize', () => {
+      if (!gameScreen.classList.contains('hidden')) renderBoard();
+    });
+
+    document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+    // 启动时默认展示主页大厅
+    window.onload = () => {
+      syncSoundButtons();
+      showHomeScreen();
+    };
+  </script>
 </body>
 </html>
