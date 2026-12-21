@@ -297,11 +297,11 @@
         <!-- 总进度卡片 -->
         <div class="w-full mt-4 bg-white/95 border-2 border-[#F2DEC6] rounded-3xl p-3.5 shadow-[0_4px_0_#E8CEB2]">
           <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-[#7A5230] mb-2">
-            <span id="home-progress-text">已通关 0 / 40 关</span>
+            <span id="home-progress-text">已通关 0 / 60 关</span>
             <span class="flex items-center gap-1 bg-[#FFF6DC] border border-[#F5D98B] px-2.5 py-0.5 rounded-full text-[#B57B00]">
               <span>⭐</span>
               <span id="home-stars-text">0</span>
-              <span class="text-[#C9A044]">/ 120</span>
+              <span class="text-[#C9A044]">/ 180</span>
             </span>
           </div>
           <div class="w-full h-3 bg-[#F4E3CE] rounded-full overflow-hidden border border-[#E6CEB2]">
@@ -312,13 +312,16 @@
 
       <!-- 中间唯一一套 5 列选关面板 (#level-grid) -->
       <div class="flex-1 min-h-0 my-3.5 bg-white/75 border-2 border-[#F2DEC6] rounded-3xl p-3.5 flex flex-col shadow-inner">
-        <!-- 双季切换标签 -->
-        <div class="grid grid-cols-2 gap-1.5 bg-[#F4E3CE]/90 p-1 rounded-2xl mb-2.5 shrink-0 border border-[#E8CEB2]">
-          <button type="button" id="tab-season-1" class="py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all bg-white text-[#7A5230] shadow-sm">
-            第一季：基础奶油 (1-20)
+        <!-- 三季切换标签 -->
+        <div class="grid grid-cols-3 gap-1 bg-[#F4E3CE]/90 p-1 rounded-2xl mb-2.5 shrink-0 border border-[#E8CEB2]">
+          <button type="button" id="tab-season-1" class="py-2 px-1 rounded-xl text-[10px] sm:text-xs font-black transition-all bg-white text-[#7A5230] shadow-sm leading-tight">
+            第一季<br>奶油 (1-20)
           </button>
-          <button type="button" id="tab-season-2" class="py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all text-[#9C7654]">
-            第二季：巧冰派对 (21-40)
+          <button type="button" id="tab-season-2" class="py-2 px-1 rounded-xl text-[10px] sm:text-xs font-black transition-all text-[#9C7654] leading-tight">
+            第二季<br>巧冰 (21-40)
+          </button>
+          <button type="button" id="tab-season-3" class="py-2 px-1 rounded-xl text-[10px] sm:text-xs font-black transition-all text-[#9C7654] leading-tight">
+            第三季<br>鲜果 (41-60)
           </button>
         </div>
 
@@ -481,12 +484,12 @@
       'use strict';
 
       // ==========================================
-      // 常量配置：40关 & 14种甜点
+      // 常量配置：60关 & 22种甜点+水果
       // ==========================================
-      const STORAGE_KEY = 'cream_dessert_match_v4';
-      const TOTAL_LEVELS = 40;
+      const STORAGE_KEY = 'cream_dessert_match_v5';
+      const TOTAL_LEVELS = 60;
 
-      // 前8种为基础奶油甜点（第一季），后6种为第二季逐步解锁
+      // 前8种为基础奶油甜点（第一季），9-14为巧冰甜点，15-22为第三季鲜果
       const DESSERT_TYPES = [
         { id: 'cake', emoji: '🍰', tint: '#FFF5F7' },
         { id: 'cupcake', emoji: '🧁', tint: '#FFF9EB' },
@@ -496,79 +499,121 @@
         { id: 'dango', emoji: '🍡', tint: '#F4FBF5' },
         { id: 'boba', emoji: '🧋', tint: '#F8F2EC' },
         { id: 'candy', emoji: '🍬', tint: '#F5F3FF' },
-        // 第二季 21-25 解锁
+        // 第一季第6关提前解锁 / 第二季延续
         { id: 'chocolate', emoji: '🍫', tint: '#F3EAE4' },
         { id: 'icecream', emoji: '🍦', tint: '#F0F9FF' },
-        // 第二季 26-30 解锁
+        // 第一季第11关提前解锁 / 第二季延续
         { id: 'donut', emoji: '🍩', tint: '#FFF4F7' },
         { id: 'pudding', emoji: '🍮', tint: '#FFFBE6' },
-        // 第二季 31-40 解锁
+        // 第二季 21-40 解锁
         { id: 'shavedice', emoji: '🍧', tint: '#EEF9FF' },
-        { id: 'croissant', emoji: '🥐', tint: '#FDF6E7' }
+        { id: 'croissant', emoji: '🥐', tint: '#FDF6E7' },
+        // 第三季 41-45 解锁鲜果 (17种)
+        { id: 'peach', emoji: '🍑', tint: '#FFF2EB' },
+        { id: 'banana', emoji: '🍌', tint: '#FFFCE0' },
+        { id: 'grape', emoji: '🍇', tint: '#F6F0FF' },
+        // 第三季 46-50 解锁鲜果 (20种)
+        { id: 'watermelon', emoji: '🍉', tint: '#FFF0F0' },
+        { id: 'kiwi', emoji: '🥝', tint: '#F2FBE9' },
+        { id: 'orange', emoji: '🍊', tint: '#FFF5E6' },
+        // 第三季 51-60 解锁鲜果 (全22种)
+        { id: 'pineapple', emoji: '🍍', tint: '#FFFBE3' },
+        { id: 'lemon', emoji: '🍋', tint: '#FFFFE5' }
       ];
 
       const UNLOCK_TOASTS = {
-        21: '🎉 解锁新甜点：🍫 巧克力 & 🍦 甜筒冰淇淋！',
-        26: '🎉 解锁新甜点：🍩 甜甜圈 & 🍮 布丁 + 更多❓暗牌！',
-        31: '🎉 解锁新甜点：🍧 刨冰圣代 & 🥐 牛角包（全14种）！'
+        6: '🎉 提前解锁新甜点：🍫 巧克力 & 🍦 甜筒冰淇淋（10种）！',
+        8: '⚠️ 新机制：侧翼盲叠牌堆已提前开启！',
+        11: '🎉 提前解锁新甜点：🍩 甜甜圈 & 🍮 焦糖布丁（12种）！',
+        16: '❓ 挑战升级：底层已出现问号暗牌！',
+        21: '🎉 第二季解锁：🍧 刨冰圣代 & 🥐 牛角包（全14种）！',
+        41: '🍑 第三季鲜果乐园开启！解锁 🍑 🍌 🍇（17种）！',
+        46: '🍉 解锁新鲜果：🍉 西瓜 🥝 猕猴桃 🍊 橘子（20种）！',
+        51: '🍍 全22种甜点+鲜果大混排：🍍 菠萝 & 🍋 柠檬加入！'
       };
 
-      // 40关完整配置（大幅提升牌量，total 为目标总牌数，必为 3 的倍数）
+      // 40关完整配置：大幅收紧第一季阵型、提前解锁10/12/14种甜点、第8关开启侧翼盲叠、第16关开启暗牌
       const LEVEL_META = [
         null,
-        // Season 1: Levels 1-4 (24-36 tiles, 3-5 base desserts)
-        { name: '奶油小方盘', tag: '新手平铺', total: 24, types: 3, mystery: 0, sideStack: 0, kind: 'normal' },
-        { name: '草莓双子星', tag: '双小堆', total: 27, types: 4, mystery: 0, sideStack: 0, kind: 'normal' },
-        { name: '居中甜点盒', tag: '居中方块', total: 30, types: 4, mystery: 0, sideStack: 0, kind: 'normal' },
-        { name: '双层曲奇碟', tag: '双层平铺', total: 36, types: 5, mystery: 0, sideStack: 0, kind: 'chill' },
+        // Season 1: Levels 1-5 (36-48 tiles, 6-8 base desserts, tighter center stacking)
+        { name: '奶油紧凑小塔', tag: '双层叠', total: 36, types: 6, mystery: 0, sideStack: 0, kind: 'normal' },
+        { name: '草莓双子叠', tag: '错位叠', total: 39, types: 6, mystery: 0, sideStack: 0, kind: 'normal' },
+        { name: '居中甜点盒', tag: '三层塔', total: 42, types: 7, mystery: 0, sideStack: 0, kind: 'normal' },
+        { name: '双层曲奇堡', tag: '紧凑塔', total: 45, types: 7, mystery: 0, sideStack: 0, kind: 'normal' },
+        { name: '阶梯小金字塔', tag: '金字塔', total: 48, types: 8, mystery: 0, sideStack: 0, kind: 'normal' },
 
-        // Season 1: Levels 5-10 (45-66 tiles, 5-7 base desserts)
-        { name: '阶梯小金字塔', tag: '金字塔', total: 45, types: 5, mystery: 0, sideStack: 0, kind: 'normal' },
-        { name: '奶油十字架', tag: '十字阵', total: 48, types: 5, mystery: 0, sideStack: 0, kind: 'normal' },
-        { name: '双排长条派', tag: '双排长条', total: 51, types: 6, mystery: 0, sideStack: 0, kind: 'normal' },
-        { name: '三层甜心塔', tag: '阶梯塔', total: 54, types: 6, mystery: 0, sideStack: 0, kind: 'normal' },
-        { name: '中空回字糕', tag: '中空回字', total: 60, types: 7, mystery: 0, sideStack: 0, kind: 'normal' },
-        { name: '四层中心塔', tag: '小Boss', total: 66, types: 7, mystery: 0, sideStack: 0, kind: 'boss' },
+        // Season 1: Levels 6-10 (51-66 tiles, 10 desserts + side blind stacks starting at Level 8)
+        { name: '可可十字架', tag: '十字叠', total: 51, types: 10, mystery: 0, sideStack: 0, kind: 'normal' },
+        { name: '双排巧冰塔', tag: '高叠塔', total: 54, types: 10, mystery: 0, sideStack: 0, kind: 'normal' },
+        { name: '甜心盲叠塔', tag: '盲叠初现', total: 57, types: 10, mystery: 0, sideStack: 6, kind: 'normal' },
+        { name: '中空回字糕', tag: '回字盲叠', total: 60, types: 10, mystery: 0, sideStack: 6, kind: 'normal' },
+        { name: '四层巧冰塔', tag: '小Boss', total: 66, types: 10, mystery: 0, sideStack: 6, kind: 'boss' },
 
-        // Season 1: Levels 11-14 (60-78 tiles, all 8 base desserts)
-        { name: '铺开解压盘', tag: '爽关', total: 60, types: 8, mystery: 0, sideStack: 0, kind: 'chill' },
-        { name: '斜线楼梯阵', tag: '斜楼梯', total: 66, types: 8, mystery: 0, sideStack: 0, kind: 'normal' },
-        { name: '奶油小风车', tag: '十字风车', total: 72, types: 8, mystery: 0, sideStack: 0, kind: 'normal' },
-        { name: '品字三高塔', tag: '三塔阵', total: 78, types: 8, mystery: 0, sideStack: 0, kind: 'normal' },
+        // Season 1: Levels 11-15 (66-78 tiles, 12 desserts + deeper side blind stacks)
+        { name: '甜甜圈解压盘', tag: '爽关盲叠', total: 66, types: 12, mystery: 0, sideStack: 6, kind: 'chill' },
+        { name: '斜线楼梯阵', tag: '斜楼梯', total: 69, types: 12, mystery: 0, sideStack: 6, kind: 'normal' },
+        { name: '布丁小风车', tag: '十字风车', total: 72, types: 12, mystery: 0, sideStack: 9, kind: 'normal' },
+        { name: '品字三高塔', tag: '三塔盲叠', total: 75, types: 12, mystery: 0, sideStack: 9, kind: 'normal' },
+        { name: '交错沙漏盘', tag: '沙漏盲叠', total: 78, types: 12, mystery: 0, sideStack: 9, kind: 'normal' },
 
-        // Season 1: Levels 15-20 (78-96 tiles, all 8 base desserts + side blind stacks 6-12 each)
-        { name: '交错沙漏盘', tag: '沙漏盲叠', total: 78, types: 8, mystery: 0, sideStack: 6, kind: 'normal' },
-        { name: '双高塔对峙', tag: '双塔盲叠', total: 81, types: 8, mystery: 0, sideStack: 6, kind: 'normal' },
-        { name: '波浪缓冲带', tag: '爽关盲叠', total: 84, types: 8, mystery: 0, sideStack: 6, kind: 'chill' },
-        { name: '甜心多层阵', tag: '心形多层', total: 87, types: 8, mystery: 0, sideStack: 9, kind: 'normal' },
-        { name: '奶油螺旋堡', tag: '错位高塔', total: 90, types: 8, mystery: 0, sideStack: 9, kind: 'normal' },
-        { name: '奶油季终塔', tag: '季终Boss', total: 96, types: 8, mystery: 0.25, sideStack: 12, kind: 'boss' },
+        // Season 1: Levels 16-20 (81-96 tiles, 12 desserts + mystery ? tiles starting at Level 16)
+        { name: '暗影双高塔', tag: '双塔暗牌', total: 81, types: 12, mystery: 0.22, sideStack: 9, kind: 'normal' },
+        { name: '波浪缓冲带', tag: '爽关暗牌', total: 84, types: 12, mystery: 0.22, sideStack: 9, kind: 'chill' },
+        { name: '甜心多层阵', tag: '心形暗牌', total: 87, types: 12, mystery: 0.25, sideStack: 12, kind: 'normal' },
+        { name: '奶油螺旋堡', tag: '错位高塔', total: 90, types: 12, mystery: 0.28, sideStack: 12, kind: 'normal' },
+        { name: '奶油季终塔', tag: '季终Boss', total: 96, types: 12, mystery: 0.30, sideStack: 12, kind: 'boss' },
 
-        // Season 2: Levels 21-25 (84-102 tiles, 10 desserts, side blind stacks 9-12, mystery 30%-40%)
-        { name: '可可双塔初见', tag: '双塔暗牌', total: 84, types: 10, mystery: 0.30, sideStack: 9, kind: 'normal' },
-        { name: '冰爽巧酥盘', tag: '爽关盲叠', total: 87, types: 10, mystery: 0.30, sideStack: 9, kind: 'chill' },
-        { name: '双塔窄缝阵', tag: '错位暗牌', total: 93, types: 10, mystery: 0.35, sideStack: 9, kind: 'normal' },
-        { name: '叠层巧克力砖', tag: '高塔盲叠', total: 96, types: 10, mystery: 0.38, sideStack: 12, kind: 'normal' },
-        { name: '黑巧熔岩塔', tag: 'Boss', total: 102, types: 10, mystery: 0.40, sideStack: 12, kind: 'boss' },
+        // Season 2: Levels 21-25 (90-102 tiles, all 14 desserts, heavier mystery ? tiles)
+        { name: '可可双塔初见', tag: '双塔暗牌', total: 90, types: 14, mystery: 0.35, sideStack: 12, kind: 'normal' },
+        { name: '冰爽巧酥盘', tag: '爽关盲叠', total: 93, types: 14, mystery: 0.35, sideStack: 12, kind: 'chill' },
+        { name: '双塔窄缝阵', tag: '错位暗牌', total: 96, types: 14, mystery: 0.38, sideStack: 12, kind: 'normal' },
+        { name: '叠层巧克力砖', tag: '高塔盲叠', total: 99, types: 14, mystery: 0.40, sideStack: 12, kind: 'normal' },
+        { name: '黑巧熔岩塔', tag: 'Boss', total: 102, types: 14, mystery: 0.42, sideStack: 15, kind: 'boss' },
 
-        // Season 2: Levels 26-30 (96-114 tiles, 12 desserts, side blind stacks 12-15, mystery 40%-50%)
-        { name: '甜甜圈初环', tag: '中空环形', total: 96, types: 12, mystery: 0.40, sideStack: 12, kind: 'normal' },
-        { name: '布丁风车爽局', tag: '十字风车', total: 99, types: 12, mystery: 0.40, sideStack: 12, kind: 'chill' },
-        { name: '双层中空圈', tag: '双环暗牌', total: 105, types: 12, mystery: 0.45, sideStack: 12, kind: 'normal' },
-        { name: '十字暗影风车', tag: '风车暗牌', total: 108, types: 12, mystery: 0.48, sideStack: 15, kind: 'normal' },
-        { name: '焦糖暗环堡', tag: 'Boss', total: 114, types: 12, mystery: 0.50, sideStack: 15, kind: 'boss' },
+        // Season 2: Levels 26-30 (105-114 tiles, all 14 desserts)
+        { name: '甜甜圈初环', tag: '中空环形', total: 105, types: 14, mystery: 0.45, sideStack: 15, kind: 'normal' },
+        { name: '布丁风车爽局', tag: '十字风车', total: 108, types: 14, mystery: 0.45, sideStack: 15, kind: 'chill' },
+        { name: '双层中空圈', tag: '双环暗牌', total: 111, types: 14, mystery: 0.48, sideStack: 15, kind: 'normal' },
+        { name: '十字暗影风车', tag: '风车暗牌', total: 111, types: 14, mystery: 0.50, sideStack: 15, kind: 'normal' },
+        { name: '焦糖暗环堡', tag: 'Boss', total: 114, types: 14, mystery: 0.52, sideStack: 15, kind: 'boss' },
 
-        // Season 2: Levels 31-40 (111-138 tiles, all 14 desserts, side blind stacks 12-18, mystery 45%-65%)
-        { name: '甜筒倒三角', tag: '倒三角', total: 111, types: 14, mystery: 0.45, sideStack: 12, kind: 'normal' },
-        { name: '刨冰大放送', tag: '爽关盲叠', total: 114, types: 14, mystery: 0.45, sideStack: 12, kind: 'chill' },
-        { name: '尖顶冰山阵', tag: '尖顶金字塔', total: 117, types: 14, mystery: 0.48, sideStack: 15, kind: 'normal' },
-        { name: '牛角冰峰叠', tag: '错位暗牌', total: 120, types: 14, mystery: 0.50, sideStack: 15, kind: 'normal' },
-        { name: '圣代冰晶塔', tag: 'Boss', total: 123, types: 14, mystery: 0.55, sideStack: 15, kind: 'boss' },
-        { name: '海浪暗牌湾', tag: '波浪孤岛', total: 126, types: 14, mystery: 0.55, sideStack: 15, kind: 'normal' },
-        { name: '甜心迷宫阵', tag: '心形迷宫', total: 129, types: 14, mystery: 0.58, sideStack: 15, kind: 'normal' },
-        { name: '孤岛环绕盘', tag: '迷宫孤岛', total: 132, types: 14, mystery: 0.60, sideStack: 18, kind: 'normal' },
-        { name: '巧冰双心殿', tag: '多层心阵', total: 135, types: 14, mystery: 0.62, sideStack: 18, kind: 'normal' },
-        { name: '总决赛盛宴塔', tag: '总Boss', total: 138, types: 14, mystery: 0.65, sideStack: 18, kind: 'boss' }
+        // Season 2: Levels 31-40 (117-138 tiles, all 14 desserts, deep side stacks & 55%-65% mystery)
+        { name: '甜筒倒三角', tag: '倒三角', total: 117, types: 14, mystery: 0.52, sideStack: 15, kind: 'normal' },
+        { name: '刨冰大放送', tag: '爽关盲叠', total: 117, types: 14, mystery: 0.52, sideStack: 15, kind: 'chill' },
+        { name: '尖顶冰山阵', tag: '尖顶金字塔', total: 120, types: 14, mystery: 0.55, sideStack: 15, kind: 'normal' },
+        { name: '牛角冰峰叠', tag: '错位暗牌', total: 123, types: 14, mystery: 0.56, sideStack: 15, kind: 'normal' },
+        { name: '圣代冰晶塔', tag: 'Boss', total: 126, types: 14, mystery: 0.58, sideStack: 18, kind: 'boss' },
+        { name: '海浪暗牌湾', tag: '波浪孤岛', total: 126, types: 14, mystery: 0.58, sideStack: 18, kind: 'normal' },
+        { name: '甜心迷宫阵', tag: '心形迷宫', total: 129, types: 14, mystery: 0.60, sideStack: 18, kind: 'normal' },
+        { name: '孤岛环绕盘', tag: '迷宫孤岛', total: 132, types: 14, mystery: 0.62, sideStack: 18, kind: 'normal' },
+        { name: '巧冰双心殿', tag: '多层心阵', total: 135, types: 14, mystery: 0.64, sideStack: 18, kind: 'normal' },
+        { name: '总决赛盛宴塔', tag: '季终Boss', total: 138, types: 14, mystery: 0.65, sideStack: 18, kind: 'boss' },
+
+        // Season 3: Levels 41-45 (99-114 tiles, 17 icons: 14 desserts + 🍑🍌🍇)
+        { name: '蜜桃鲜果初遇', tag: '双塔鲜果', total: 99, types: 17, mystery: 0.32, sideStack: 12, kind: 'normal' },
+        { name: '香蕉解压果盘', tag: '爽关果盘', total: 102, types: 17, mystery: 0.32, sideStack: 12, kind: 'chill' },
+        { name: '葡萄紫雾叠', tag: '十字暗牌', total: 105, types: 17, mystery: 0.36, sideStack: 15, kind: 'normal' },
+        { name: '果奶双层塔', tag: '错位高塔', total: 108, types: 17, mystery: 0.38, sideStack: 15, kind: 'normal' },
+        { name: '鲜果三色塔', tag: 'Boss', total: 114, types: 17, mystery: 0.42, sideStack: 15, kind: 'boss' },
+
+        // Season 3: Levels 46-50 (114-126 tiles, 20 icons: +🍉🥝🍊)
+        { name: '西瓜中空环', tag: '中空环形', total: 114, types: 20, mystery: 0.42, sideStack: 15, kind: 'normal' },
+        { name: '猕猴桃爽风车', tag: '十字风车', total: 117, types: 20, mystery: 0.42, sideStack: 15, kind: 'chill' },
+        { name: '橘子多层阵', tag: '回字盲叠', total: 120, types: 20, mystery: 0.46, sideStack: 15, kind: 'normal' },
+        { name: '鲜果斜楼梯', tag: '斜楼梯', total: 123, types: 20, mystery: 0.48, sideStack: 18, kind: 'normal' },
+        { name: '盛夏果冰堡', tag: 'Boss', total: 126, types: 20, mystery: 0.50, sideStack: 18, kind: 'boss' },
+
+        // Season 3: Levels 51-60 (126-150 tiles, all 22 icons: +🍍🍋)
+        { name: '菠萝金字塔', tag: '金字塔', total: 126, types: 22, mystery: 0.50, sideStack: 18, kind: 'normal' },
+        { name: '柠檬清爽局', tag: '爽关盲叠', total: 129, types: 22, mystery: 0.50, sideStack: 18, kind: 'chill' },
+        { name: '热带双塔阵', tag: '双塔暗牌', total: 132, types: 22, mystery: 0.52, sideStack: 18, kind: 'normal' },
+        { name: '鲜果十字风车', tag: '风车暗牌', total: 135, types: 22, mystery: 0.54, sideStack: 18, kind: 'normal' },
+        { name: '果园暗影塔', tag: 'Boss', total: 138, types: 22, mystery: 0.56, sideStack: 18, kind: 'boss' },
+        { name: '波浪水果湾', tag: '波浪孤岛', total: 138, types: 22, mystery: 0.56, sideStack: 18, kind: 'normal' },
+        { name: '甜果双心阵', tag: '心形迷宫', total: 141, types: 22, mystery: 0.58, sideStack: 18, kind: 'normal' },
+        { name: '果冻迷宫堡', tag: '迷宫孤岛', total: 144, types: 22, mystery: 0.60, sideStack: 18, kind: 'normal' },
+        { name: '鲜果奶油殿', tag: '多层心阵', total: 147, types: 22, mystery: 0.62, sideStack: 18, kind: 'normal' },
+        { name: '鲜果盛宴总塔', tag: '总Boss', total: 150, types: 22, mystery: 0.64, sideStack: 18, kind: 'boss' }
       ];
 
       // ==========================================
@@ -602,7 +647,7 @@
       }
 
       let progress = loadProgress();
-      let currentHomeSeason = progress.maxUnlocked >= 21 ? 2 : 1;
+      let currentHomeSeason = progress.maxUnlocked >= 41 ? 3 : (progress.maxUnlocked >= 21 ? 2 : 1);
 
       // ==========================================
       // 轻柔 Web Audio 合成音效
@@ -741,27 +786,33 @@
 
         const tab1 = document.getElementById('tab-season-1');
         const tab2 = document.getElementById('tab-season-2');
+        const tab3 = document.getElementById('tab-season-3');
         const subtitle = document.getElementById('season-subtitle');
 
+        const activeTabCls = 'py-2 px-1 rounded-xl text-[10px] sm:text-xs font-black transition-all bg-white shadow-sm leading-tight ';
+        const idleTabCls = 'py-2 px-1 rounded-xl text-[10px] sm:text-xs font-black transition-all text-[#9C7654] leading-tight';
+
+        tab1.className = currentHomeSeason === 1 ? (activeTabCls + 'text-[#7A5230]') : idleTabCls;
+        tab2.className = currentHomeSeason === 2 ? (activeTabCls + 'text-[#6B3E26]') : idleTabCls;
+        tab3.className = currentHomeSeason === 3 ? (activeTabCls + 'text-[#2D6A4F]') : idleTabCls;
+
         if (currentHomeSeason === 1) {
-          tab1.className = 'py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all bg-white text-[#7A5230] shadow-sm';
-          tab2.className = 'py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all text-[#9C7654]';
           subtitle.textContent = '🍰 基础奶油（1-20关）';
-        } else {
-          tab2.className = 'py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all bg-white text-[#6B3E26] shadow-sm';
-          tab1.className = 'py-2 px-2 rounded-xl text-[11px] sm:text-xs font-black transition-all text-[#9C7654]';
+        } else if (currentHomeSeason === 2) {
           subtitle.textContent = '🍫 巧冰派对（21-40关）';
+        } else {
+          subtitle.textContent = '🍑 鲜果乐园（41-60关）';
         }
 
         levelGrid.innerHTML = '';
-        const start = currentHomeSeason === 1 ? 1 : 21;
-        const end = currentHomeSeason === 1 ? 20 : 40;
+        const start = currentHomeSeason === 1 ? 1 : (currentHomeSeason === 2 ? 21 : 41);
+        const end = currentHomeSeason === 1 ? 20 : (currentHomeSeason === 2 ? 40 : 60);
 
         for (let i = start; i <= end; i++) {
-          const stars = Number(progress.stars[i]) || 0;
-          const unlocked = i === 1 || i <= progress.maxUnlocked;
-          const isCurrent = i === progress.maxUnlocked && stars === 0;
           const meta = LEVEL_META[i];
+          const unlocked = i <= progress.maxUnlocked;
+          const isCurrent = i === progress.maxUnlocked;
+          const stars = Number(progress.stars[i]) || 0;
 
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -811,552 +862,9 @@
       }
 
       // ==========================================
-      // 高密度阵型生成器：确保每关主盘精准达到目标牌数
+      // 安全初始化与事件绑定（兼容 DOMContentLoaded 与 readyState）
       // ==========================================
-      function makeSeededRand(seed) {
-        let s = seed * 9301 + 49297;
-        return function () {
-          s = (s * 9301 + 49297) % 233280;
-          return s / 233280;
-        };
-      }
-
-      function pushGrid(arr, layer, rows, cols, sx, sy, ox, oy) {
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            arr.push({ layer: layer, gx: ox + c * sx, gy: oy + r * sy });
-          }
-        }
-      }
-
-      function generateBasePattern(level, mainTarget) {
-        const pts = [];
-        const rand = makeSeededRand(level * 17 + 3);
-        const mod = level % 10;
-
-        // 1-4 新手平铺与双层
-        if (level === 1) {
-          pushGrid(pts, 0, 4, 4, 1.04, 1.04, 0.5, 0.3);
-          pushGrid(pts, 1, 2, 4, 1.04, 1.04, 0.5, 1.3);
-        } else if (level === 2) {
-          pushGrid(pts, 0, 4, 2, 1.02, 1.04, 0.1, 0.3);
-          pushGrid(pts, 0, 4, 2, 1.02, 1.04, 3.0, 0.3);
-          pushGrid(pts, 1, 3, 2, 1.02, 1.04, 0.1, 0.8);
-          pushGrid(pts, 1, 3, 2, 1.02, 1.04, 3.0, 0.8);
-        } else if (level === 3) {
-          pushGrid(pts, 0, 4, 5, 1.02, 1.02, 0.1, 0.2);
-          pushGrid(pts, 1, 3, 3, 1.02, 1.02, 1.12, 0.71);
-          pts.push({ layer: 2, gx: 2.14, gy: 1.73 });
-        } else if (level === 4) {
-          pushGrid(pts, 0, 5, 5, 1.02, 1.0, 0.1, 0.1);
-          pushGrid(pts, 1, 3, 3, 1.02, 1.0, 1.12, 1.1);
-          pushGrid(pts, 2, 1, 2, 1.02, 1.0, 1.63, 2.1);
-        } else if (mod === 5 || mod === 1) {
-          // 金字塔 / 倒三角多层
-          pushGrid(pts, 0, 5, 5, 1.02, 0.98, 0.1, 0.05);
-          pushGrid(pts, 1, 4, 4, 1.02, 0.98, 0.61, 0.54);
-          pushGrid(pts, 2, 3, 3, 1.02, 0.98, 1.12, 1.03);
-          pushGrid(pts, 3, 2, 2, 1.02, 0.98, 1.63, 1.52);
-        } else if (mod === 6 || mod === 3) {
-          // 十字风车阵
-          pushGrid(pts, 0, 5, 5, 1.02, 0.98, 0.1, 0.05);
-          pushGrid(pts, 1, 1, 5, 1.02, 0.98, 0.1, 2.0);
-          pushGrid(pts, 1, 5, 1, 1.02, 0.98, 2.14, 0.05);
-          pushGrid(pts, 2, 3, 3, 1.02, 0.98, 1.12, 1.03);
-        } else if (mod === 7 || mod === 2) {
-          // 双排高塔对峙
-          pushGrid(pts, 0, 5, 2, 1.02, 0.98, 0.0, 0.05);
-          pushGrid(pts, 0, 5, 2, 1.02, 0.98, 3.2, 0.05);
-          pushGrid(pts, 1, 4, 2, 1.02, 0.98, 0.25, 0.5);
-          pushGrid(pts, 1, 4, 2, 1.02, 0.98, 2.95, 0.5);
-          pushGrid(pts, 2, 3, 2, 1.02, 0.98, 1.6, 1.0);
-        } else if (mod === 8 || mod === 4) {
-          // 斜线楼梯 / 品字三塔
-          for (let i = 0; i < 4; i++) {
-            pushGrid(pts, 0, 3, 3, 1.02, 0.98, i * 0.72, i * 0.65);
-          }
-          pushGrid(pts, 1, 4, 3, 1.02, 0.98, 1.1, 0.5);
-        } else if (mod === 9) {
-          // 中空环形 / 心形多层
-          for (let r = 0; r < 5; r++) {
-            for (let c = 0; c < 5; c++) {
-              if (r === 0 || r === 4 || c === 0 || c === 4) {
-                pts.push({ layer: 0, gx: c * 1.02 + 0.1, gy: r * 0.98 + 0.05 });
-              }
-            }
-          }
-          pushGrid(pts, 1, 4, 4, 1.02, 0.98, 0.61, 0.54);
-          pushGrid(pts, 2, 3, 3, 1.02, 0.98, 1.12, 1.03);
-        } else {
-          // Boss 关：厚实中心五层金字塔
-          pushGrid(pts, 0, 5, 6, 0.98, 0.96, 0.0, 0.0);
-          pushGrid(pts, 1, 4, 5, 0.98, 0.96, 0.49, 0.48);
-          pushGrid(pts, 2, 3, 4, 0.98, 0.96, 0.98, 0.96);
-          pushGrid(pts, 3, 2, 3, 0.98, 0.96, 1.47, 1.44);
-          pushGrid(pts, 4, 2, 2, 0.98, 0.96, 1.96, 1.44);
-        }
-
-        // 去重同层近似重叠位置
-        const unique = [];
-        pts.forEach(function (pt) {
-          const dup = unique.some(function (u) {
-            return u.layer === pt.layer && Math.abs(u.gx - pt.gx) < 0.72 && Math.abs(u.gy - pt.gy) < 0.72;
-          });
-          if (!dup) unique.push(pt);
-        });
-
-        // 如果超过目标主盘数量，则从高层外围优先裁剪
-        if (unique.length > mainTarget) {
-          unique.sort(function (a, b) {
-            return a.layer - b.layer || a.gy - b.gy || a.gx - b.gx;
-          });
-          unique.length = mainTarget;
-        }
-
-        // 如果不足目标主盘数量，按半格错位自动向上堆叠补满（保证精准达到大牌量）
-        let layerCursor = unique.reduce(function (m, p) { return Math.max(m, p.layer); }, 0) + 1;
-        while (unique.length < mainTarget) {
-          const cols = level >= 21 ? 5 : 4;
-          const rows = level >= 31 ? 4 : 3;
-          const ox = (layerCursor % 2 === 0) ? 0.35 : 0.86;
-          const oy = (layerCursor % 2 === 0) ? 0.45 : 0.92;
-          for (let r = 0; r < rows && unique.length < mainTarget; r++) {
-            for (let c = 0; c < cols && unique.length < mainTarget; c++) {
-              const jitterX = level >= 15 ? (rand() > 0.65 ? 0.22 : 0) : 0;
-              const jitterY = level >= 15 ? (rand() > 0.65 ? 0.18 : 0) : 0;
-              unique.push({
-                layer: layerCursor,
-                gx: ox + c * 1.02 + jitterX,
-                gy: oy + r * 0.96 + jitterY
-              });
-            }
-          }
-          layerCursor += 1;
-        }
-
-        return unique;
-      }
-
-      // ==========================================
-      // 遮挡判定、开局生成与渲染
-      // ==========================================
-      function updateOcclusion() {
-        const active = state.cards.filter(function (c) { return !c.removed; });
-        active.forEach(function (card) {
-          const wasLocked = card.locked;
-          card.locked = active.some(function (other) {
-            return other.uid !== card.uid &&
-              other.layer > card.layer &&
-              Math.abs(other.gx - card.gx) < 0.85 &&
-              Math.abs(other.gy - card.gy) < 0.85;
-          });
-          if (wasLocked && !card.locked && card.isMystery) {
-            card.revealed = true;
-            card.justRevealed = true;
-          }
-        });
-      }
-
-      function startLevel(level) {
-        const meta = LEVEL_META[level];
-        state.level = level;
-        state.tray = [];
-        state.holding = [];
-        state.history = [];
-        state.combo = 0;
-        state.usedPowerupsCount = 0;
-        state.isAnimating = false;
-        state.powerups = { undo: 1, remove: 1, shuffle: 1 };
-
-        const sideCount = meta.sideStack || 0;
-        const sideTotal = sideCount * 2;
-        const mainTarget = Math.max(9, meta.total - sideTotal);
-        const layout = generateBasePattern(level, mainTarget);
-
-        // 双重保险：确保总牌数必然是 3 的倍数
-        const grandTotal = layout.length + sideTotal;
-        const rem = grandTotal % 3;
-        if (rem !== 0) {
-          layout.splice(layout.length - rem, rem);
-        }
-
-        const finalTotal = layout.length + sideTotal;
-        const triples = finalTotal / 3;
-        const available = DESSERT_TYPES.slice(0, meta.types);
-
-        const pool = [];
-        for (let i = 0; i < triples; i++) {
-          const t = available[i % available.length];
-          pool.push(t, t, t);
-        }
-        for (let i = pool.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const tmp = pool[i];
-          pool[i] = pool[j];
-          pool[j] = tmp;
-        }
-
-        const stamp = Date.now();
-        state.cards = layout.map(function (pt, idx) {
-          return {
-            uid: 'c_' + idx + '_' + stamp,
-            type: pool[idx],
-            layer: pt.layer,
-            gx: pt.gx,
-            gy: pt.gy,
-            removed: false,
-            locked: false,
-            isMystery: false,
-            revealed: false,
-            justRevealed: false
-          };
-        });
-
-        const sidePool = pool.slice(layout.length);
-        state.blindStacks = [[], []];
-        for (let i = 0; i < sideCount; i++) {
-          state.blindStacks[0].push({ uid: 'bl_' + i + '_' + stamp, type: sidePool[i], stackIdx: 0 });
-          state.blindStacks[1].push({ uid: 'br_' + i + '_' + stamp, type: sidePool[sideCount + i], stackIdx: 1 });
-        }
-
-        updateOcclusion();
-
-        if (meta.mystery > 0) {
-          state.cards.forEach(function (c) {
-            if (c.locked && Math.random() < meta.mystery) {
-              c.isMystery = true;
-            }
-          });
-        }
-
-        renderAll();
-
-        if (UNLOCK_TOASTS[level]) {
-          setTimeout(function () { showToast(UNLOCK_TOASTS[level]); }, 260);
-        } else if (level === 15) {
-          setTimeout(function () { showToast('⚠️ 新机制：侧翼盲叠牌堆已开启！'); }, 260);
-        } else if (level === 20) {
-          setTimeout(function () { showToast('❓ 季终 Boss：底层已出现问号暗牌！'); }, 260);
-        }
-      }
-
-      function computeBoardMetrics() {
-        const rect = boardStage.getBoundingClientRect();
-        if (!state.cards.length || !rect.width) return { offsetX: 0, offsetY: 0 };
-
-        let minGx = Infinity, maxGx = -Infinity, minGy = Infinity, maxGy = -Infinity;
-        state.cards.forEach(function (c) {
-          if (c.gx < minGx) minGx = c.gx;
-          if (c.gx > maxGx) maxGx = c.gx;
-          if (c.gy < minGy) minGy = c.gy;
-          if (c.gy > maxGy) maxGy = c.gy;
-        });
-
-        const spanX = (maxGx - minGx) + 1.15;
-        const spanY = (maxGy - minGy) + 1.2;
-
-        let cardW = Math.min(
-          Math.floor((rect.width - 12) / spanX),
-          Math.floor((rect.height - 12) / spanY / 1.14),
-          60
-        );
-        cardW = Math.max(cardW, 38);
-        const cardH = Math.floor(cardW * 1.14);
-
-        state.cardW = cardW;
-        state.cardH = cardH;
-        return {
-          offsetX: (rect.width - ((maxGx - minGx) + 1) * cardW) / 2 - minGx * cardW,
-          offsetY: (rect.height - ((maxGy - minGy) + 1) * cardH) / 2 - minGy * cardH
-        };
-      }
-
-      function renderBoard() {
-        const metrics = computeBoardMetrics();
-        boardStage.innerHTML = '';
-
-        const sorted = state.cards
-          .filter(function (c) { return !c.removed; })
-          .sort(function (a, b) { return a.layer - b.layer || a.gy - b.gy; });
-
-        sorted.forEach(function (card) {
-          const el = document.createElement('button');
-          el.type = 'button';
-
-          const showMystery = card.isMystery && card.locked;
-          let cls = 'tile-card ' + (card.locked ? 'locked' : 'unlocked');
-          if (showMystery) cls += ' mystery';
-          if (card.justRevealed) {
-            cls += ' revealed-anim';
-            card.justRevealed = false;
-          }
-          el.className = cls;
-
-          el.style.width = (state.cardW - 3) + 'px';
-          el.style.height = (state.cardH - 3) + 'px';
-          el.style.left = (metrics.offsetX + card.gx * state.cardW) + 'px';
-          el.style.top = (metrics.offsetY + card.gy * state.cardH - Math.min(card.layer, 6) * 2) + 'px';
-          el.style.zIndex = String(10 + card.layer * 10);
-
-          if (showMystery) {
-            el.style.background = 'linear-gradient(180deg, #F5E6D3 0%, #DFC3A6 100%)';
-            el.innerHTML = '<span style="font-size:' + Math.floor(state.cardW * 0.5) + 'px; line-height:1;">❓</span>';
-          } else {
-            el.style.background = 'linear-gradient(180deg, #FFFFFF 0%, ' + card.type.tint + ' 100%)';
-            el.innerHTML = '<span style="font-size:' + Math.floor(state.cardW * 0.54) + 'px; line-height:1;">' + card.type.emoji + '</span>';
-          }
-
-          if (!card.locked) {
-            el.addEventListener('click', function () { onBoardCardClick(card, el); });
-          } else {
-            el.disabled = true;
-          }
-          boardStage.appendChild(el);
-        });
-      }
-
-      function renderBlindStacks() {
-        const meta = LEVEL_META[state.level];
-        const hasAny = state.blindStacks[0].length > 0 || state.blindStacks[1].length > 0;
-        if (!meta.sideStack && !hasAny) {
-          blindStacksArea.style.display = 'none';
-          return;
-        }
-        blindStacksArea.style.display = 'flex';
-
-        function renderOne(container, stackIdx) {
-          container.innerHTML = '';
-          const stack = state.blindStacks[stackIdx];
-          if (!stack.length) {
-            container.innerHTML = '<div class="w-[52px] h-[58px] rounded-[13px] border-2 border-dashed border-[#DFC6AA] bg-[#F6E8D8]/60 flex items-center justify-center text-xs font-bold text-[#B89878]">空</div>';
-            return;
-          }
-          const top = stack[stack.length - 1];
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'blind-stack-card';
-          btn.style.background = 'linear-gradient(180deg, #FFFFFF 0%, ' + top.type.tint + ' 100%)';
-          btn.innerHTML = '<span class="text-2xl leading-none">' + top.type.emoji + '</span><span class="blind-stack-badge">' + stack.length + '</span>';
-          btn.addEventListener('click', function () { onBlindStackClick(stackIdx, btn); });
-          container.appendChild(btn);
-        }
-
-        renderOne(blindStackLeftEl, 0);
-        renderOne(blindStackRightEl, 1);
-      }
-
-      function renderTray() {
-        const slots = trayGrid.querySelectorAll('.tray-slot');
-        slots.forEach(function (slot, idx) {
-          slot.innerHTML = '';
-          const item = state.tray[idx];
-          if (item) {
-            const el = document.createElement('div');
-            el.className = 'tray-card';
-            el.style.background = 'linear-gradient(180deg, #FFFFFF 0%, ' + item.type.tint + ' 100%)';
-            el.innerHTML = '<span class="text-2xl sm:text-3xl leading-none">' + item.type.emoji + '</span>';
-            slot.appendChild(el);
-          }
-        });
-      }
-
-      function renderHolding() {
-        holdingArea.innerHTML = '';
-        state.holding.forEach(function (item) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'holding-card w-12 h-14 rounded-xl border-2 border-[#F0B93B] shadow-[0_3px_0_#D49E24] active:translate-y-0.5 flex items-center justify-center';
-          btn.style.background = 'linear-gradient(180deg, #FFFFFF 0%, ' + item.type.tint + ' 100%)';
-          btn.innerHTML = '<span class="text-2xl leading-none">' + item.type.emoji + '</span>';
-          btn.addEventListener('click', function () { onHoldingCardClick(item, btn); });
-          holdingArea.appendChild(btn);
-        });
-      }
-
-      function updateHUD() {
-        const meta = LEVEL_META[state.level];
-        const boardRemain = state.cards.filter(function (c) { return !c.removed; }).length;
-        const blindRemain = state.blindStacks[0].length + state.blindStacks[1].length;
-
-        document.getElementById('level-num').textContent = String(state.level);
-        document.getElementById('level-name').textContent = meta.name;
-        const tagEl = document.getElementById('level-tag');
-        tagEl.textContent = meta.tag;
-        if (meta.kind === 'boss') {
-          tagEl.className = 'text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full bg-[#FFE4E8] border border-[#FF8FA3] text-[#D94660] truncate';
-        } else if (meta.kind === 'chill') {
-          tagEl.className = 'text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full bg-[#E6F7EE] border border-[#95D5B2] text-[#2D6A4F] truncate';
-        } else {
-          tagEl.className = 'text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-white border border-[#EED5B8] text-[#8C5E3C] truncate';
-        }
-
-        document.getElementById('remain-count').textContent = String(boardRemain + blindRemain + state.holding.length + state.tray.length);
-
-        document.getElementById('badge-undo').textContent = String(state.powerups.undo);
-        document.getElementById('badge-remove').textContent = String(state.powerups.remove);
-        document.getElementById('badge-shuffle').textContent = String(state.powerups.shuffle);
-
-        document.getElementById('btn-undo').disabled = state.powerups.undo <= 0 || state.history.length === 0;
-        document.getElementById('btn-remove').disabled = state.powerups.remove <= 0 || state.tray.length === 0;
-        document.getElementById('btn-shuffle').disabled = state.powerups.shuffle <= 0 || boardRemain <= 1;
-      }
-
-      function renderAll() {
-        renderBoard();
-        renderBlindStacks();
-        renderTray();
-        renderHolding();
-        updateHUD();
-      }
-
-      // ==========================================
-      // 原地缩小淡出后直接入槽（无跨层飞行，根治 iPad Safari 残影）
-      // ==========================================
-      function quickExitAndInsert(sourceEl, onDone) {
-        if (sourceEl) {
-          sourceEl.classList.add('card-exit');
-        }
-        setTimeout(onDone, 95);
-      }
-
-      // ==========================================
-      // 核心消除逻辑
-      // ==========================================
-      function findTrayInsertIndex(typeId) {
-        let last = -1;
-        for (let i = 0; i < state.tray.length; i++) {
-          if (state.tray[i].type.id === typeId) last = i;
-        }
-        return last !== -1 ? last + 1 : state.tray.length;
-      }
-
-      function onBoardCardClick(card, el) {
-        if (state.isAnimating || card.locked || card.removed || state.tray.length >= 7) return;
-        sfx.playTap();
-        state.isAnimating = true;
-        const insertIdx = findTrayInsertIndex(card.type.id);
-        state.history.push({ source: 'board', cardUid: card.uid, prevTray: state.tray.slice() });
-        card.removed = true;
-
-        quickExitAndInsert(el, function () {
-          updateOcclusion();
-          renderBoard();
-          state.tray.splice(insertIdx, 0, { uid: card.uid, type: card.type });
-          renderTray();
-          updateHUD();
-          checkMatchAndResult();
-        });
-      }
-
-      function onBlindStackClick(stackIdx, el) {
-        const stack = state.blindStacks[stackIdx];
-        if (state.isAnimating || !stack.length || state.tray.length >= 7) return;
-        sfx.playTap();
-        state.isAnimating = true;
-        const card = stack.pop();
-        const insertIdx = findTrayInsertIndex(card.type.id);
-        state.history.push({ source: 'blind', stackIdx: stackIdx, card: card, prevTray: state.tray.slice() });
-
-        quickExitAndInsert(el, function () {
-          renderBlindStacks();
-          state.tray.splice(insertIdx, 0, { uid: card.uid, type: card.type });
-          renderTray();
-          updateHUD();
-          checkMatchAndResult();
-        });
-      }
-
-      function onHoldingCardClick(item, el) {
-        if (state.isAnimating) return;
-        if (state.tray.length >= 7) {
-          showToast('收集槽已满，先消除一组再放回~');
-          return;
-        }
-        sfx.playTap();
-        state.isAnimating = true;
-        state.history = [];
-        const insertIdx = findTrayInsertIndex(item.type.id);
-        state.holding = state.holding.filter(function (h) { return h.uid !== item.uid; });
-
-        quickExitAndInsert(el, function () {
-          renderHolding();
-          state.tray.splice(insertIdx, 0, { uid: item.uid, type: item.type });
-          renderTray();
-          updateHUD();
-          checkMatchAndResult();
-        });
-      }
-
-      function checkMatchAndResult() {
-        const counts = {};
-        state.tray.forEach(function (t) {
-          counts[t.type.id] = (counts[t.type.id] || 0) + 1;
-        });
-        const matchedId = Object.keys(counts).find(function (id) { return counts[id] >= 3; });
-
-        if (matchedId) {
-          const indices = [];
-          state.tray.forEach(function (t, i) {
-            if (t.type.id === matchedId && indices.length < 3) indices.push(i);
-          });
-          const slots = trayGrid.querySelectorAll('.tray-slot');
-          indices.forEach(function (i) {
-            const dom = slots[i] ? slots[i].querySelector('.tray-card') : null;
-            if (dom) dom.classList.add('matching-out');
-          });
-
-          state.combo += 1;
-          sfx.playMatch(state.combo);
-
-          setTimeout(function () {
-            state.tray = state.tray.filter(function (_, i) { return indices.indexOf(i) === -1; });
-            state.history = [];
-            state.isAnimating = false;
-            renderTray();
-            updateHUD();
-            checkWinOrLose();
-          }, 250);
-        } else {
-          state.combo = 0;
-          state.isAnimating = false;
-          checkWinOrLose();
-        }
-      }
-
-      function checkWinOrLose() {
-        const boardRemain = state.cards.filter(function (c) { return !c.removed; }).length;
-        const blindRemain = state.blindStacks[0].length + state.blindStacks[1].length;
-        if (boardRemain === 0 && blindRemain === 0 && state.holding.length === 0 && state.tray.length === 0) {
-          const earned = state.usedPowerupsCount <= 1 ? 3 : (state.usedPowerupsCount === 2 ? 2 : 1);
-          progress.stars[state.level] = Math.max(Number(progress.stars[state.level]) || 0, earned);
-          if (state.level >= progress.maxUnlocked && state.level < TOTAL_LEVELS) {
-            progress.maxUnlocked = state.level + 1;
-          }
-          saveProgress();
-          sfx.playWin();
-
-          document.getElementById('win-stars').innerHTML = [1, 2, 3].map(function (n) {
-            return '<span class="' + (n <= earned ? 'opacity-100' : 'opacity-25 grayscale') + '">⭐</span>';
-          }).join('');
-          const isLast = state.level >= TOTAL_LEVELS;
-          document.getElementById('win-desc').textContent = isLast
-            ? '恭喜你通关全部 40 关！'
-            : ('第 ' + state.level + ' 关「' + LEVEL_META[state.level].name + '」已保存记录~');
-          document.getElementById('btn-win-next').textContent = isLast ? '返回主页' : '下一关';
-          winModal.classList.add('active');
-          return;
-        }
-
-        if (state.tray.length >= 7) {
-          sfx.playLose();
-          loseModal.classList.add('active');
-        }
-      }
-
-      // ==========================================
-      // DOMContentLoaded 安全初始化与事件绑定
-      // ==========================================
-      document.addEventListener('DOMContentLoaded', function () {
+      function initApp() {
         homeScreen = document.getElementById('home-screen');
         gameScreen = document.getElementById('game-screen');
         winModal = document.getElementById('win-modal');
@@ -1378,6 +886,11 @@
         document.getElementById('tab-season-2').addEventListener('click', function () {
           sfx.playTap();
           currentHomeSeason = 2;
+          renderHome();
+        });
+        document.getElementById('tab-season-3').addEventListener('click', function () {
+          sfx.playTap();
+          currentHomeSeason = 3;
           renderHome();
         });
         document.getElementById('btn-home-sound').addEventListener('click', toggleSound);
@@ -1471,7 +984,447 @@
 
         syncSoundUI();
         showHomeScreen();
-      });
+      }
+
+      // ==========================================
+      // 核心关卡生成与 100% 可解性发牌算法
+      // ==========================================
+      function getDessertById(id) {
+        return DESSERT_TYPES.find(function (d) { return d.id === id; }) || DESSERT_TYPES[0];
+      }
+
+      function generatePositions(level, count) {
+        const positions = [];
+        const mode = level % 6;
+        const maxLayer = Math.min(7, 2 + Math.floor(level / 8));
+        const gridW = 6;
+        const gridH = 7;
+
+        const candidates = [];
+        for (let l = 0; l < maxLayer; l++) {
+          const offsetX = (l % 2 === 1) ? 0.5 : 0;
+          const offsetY = (l % 2 === 1) ? 0.5 : 0;
+          const shrink = Math.floor(l / 2) * 0.45;
+          for (let y = shrink; y <= gridH - 1 - shrink; y += 1) {
+            for (let x = shrink; x <= gridW - 1 - shrink; x += 1) {
+              const cx = x + offsetX;
+              const cy = y + offsetY;
+              const dx = Math.abs(cx - 2.5);
+              const dy = Math.abs(cy - 3.0);
+
+              let keep = true;
+              if (mode === 1 && dx > 2.2) keep = false; // 紧凑竖塔
+              else if (mode === 2 && dx < 0.7 && dy < 1.2) keep = false; // 中空回字/环形
+              else if (mode === 3 && (dx > 1.2 && dy > 1.5)) keep = false; // 十字风车
+              else if (mode === 4 && Math.abs(dx - dy) > 1.6 && l > 1) keep = false; // X形交错
+              else if (mode === 5 && (cx < 2.2 && cy < 2.0)) keep = false; // 偏心阶梯
+
+              if (keep) {
+                candidates.push({ x: cx, y: cy, layer: l, dist: dx + dy });
+              }
+            }
+          }
+        }
+
+        // 优先往中间高叠，避免全部摊开
+        candidates.sort(function (a, b) {
+          if (a.layer !== b.layer) return a.layer - b.layer;
+          return a.dist - b.dist + (Math.random() - 0.5) * 1.2;
+        });
+
+        for (let i = 0; i < count; i++) {
+          if (i < candidates.length) {
+            positions.push(candidates[i]);
+          } else {
+            const base = candidates[i % candidates.length];
+            positions.push({
+              x: base.x + (Math.random() - 0.5) * 0.5,
+              y: base.y + (Math.random() - 0.5) * 0.5,
+              layer: base.layer + 1
+            });
+          }
+        }
+        return positions;
+      }
+
+      function assignSolvableTypes(totalCount, typeCount) {
+        const pool = DESSERT_TYPES.slice(0, Math.min(typeCount, DESSERT_TYPES.length));
+        const triplesCount = Math.floor(totalCount / 3);
+        const typeList = [];
+        for (let i = 0; i < triplesCount; i++) {
+          const picked = pool[i % pool.length].id;
+          typeList.push(picked, picked, picked);
+        }
+        // 轻度滑动窗口打乱：既有策略压迫感，又保证同组牌不会极端卡死在最底层
+        const windowSize = Math.min(18, Math.max(9, Math.floor(totalCount * 0.25)));
+        for (let i = 0; i < typeList.length; i++) {
+          const end = Math.min(typeList.length - 1, i + windowSize);
+          const j = i + Math.floor(Math.random() * (end - i + 1));
+          const tmp = typeList[i];
+          typeList[i] = typeList[j];
+          typeList[j] = tmp;
+        }
+        return typeList;
+      }
+
+      function startLevel(level) {
+        const meta = LEVEL_META[level] || LEVEL_META[1];
+        state.level = level;
+        state.tray = [];
+        state.holding = [];
+        state.history = [];
+        state.combo = 0;
+        state.powerups = { undo: 1, remove: 1, shuffle: 1 };
+        state.usedPowerupsCount = 0;
+        state.isAnimating = false;
+
+        const sideTotal = meta.sideStack * 2;
+        const boardTotal = Math.max(12, meta.total - sideTotal);
+        const fixedTotal = Math.floor((boardTotal + sideTotal) / 3) * 3;
+        const fixedBoardTotal = fixedTotal - sideTotal;
+
+        const allTypes = assignSolvableTypes(fixedTotal, meta.types);
+        const boardTypes = allTypes.slice(0, fixedBoardTotal);
+        const sideTypes = allTypes.slice(fixedBoardTotal);
+
+        const positions = generatePositions(level, fixedBoardTotal);
+        positions.sort(function (a, b) {
+          if (a.layer !== b.layer) return a.layer - b.layer;
+          return (a.y - b.y) || (a.x - b.x);
+        });
+
+        state.cards = positions.map(function (pos, idx) {
+          const isMystery = meta.mystery > 0 && pos.layer <= 1 && Math.random() < meta.mystery;
+          return {
+            uid: 'c_' + idx + '_' + Date.now(),
+            x: pos.x,
+            y: pos.y,
+            layer: pos.layer,
+            type: boardTypes[idx],
+            removed: false,
+            locked: false,
+            isMystery: isMystery,
+            justRevealed: false
+          };
+        });
+
+        // 侧翼盲叠牌堆
+        const leftStack = [];
+        const rightStack = [];
+        for (let i = 0; i < sideTypes.length; i++) {
+          const item = { uid: 'b_' + i + '_' + Date.now(), type: sideTypes[i] };
+          if (i % 2 === 0) leftStack.push(item);
+          else rightStack.push(item);
+        }
+        state.blindStacks = [leftStack, rightStack];
+
+        document.getElementById('level-num').textContent = String(level);
+        document.getElementById('level-tag').textContent = meta.tag;
+        document.getElementById('level-name').textContent = meta.name;
+
+        updateOcclusion();
+        renderAll();
+
+        if (UNLOCK_TOASTS[level]) {
+          showToast(UNLOCK_TOASTS[level]);
+        }
+      }
+
+      // 判定遮挡关系与问号暗牌翻开
+      function updateOcclusion() {
+        const active = state.cards.filter(function (c) { return !c.removed; });
+        for (let i = 0; i < active.length; i++) {
+          const c = active[i];
+          const wasLocked = c.locked;
+          let covered = false;
+          for (let j = 0; j < active.length; j++) {
+            const other = active[j];
+            if (other.layer <= c.layer) continue;
+            if (Math.abs(other.x - c.x) < 0.88 && Math.abs(other.y - c.y) < 0.88) {
+              covered = true;
+              break;
+            }
+          }
+          c.locked = covered;
+          if (wasLocked && !covered && c.isMystery) {
+            c.isMystery = false;
+            c.justRevealed = true;
+          }
+        }
+      }
+
+      function renderAll() {
+        renderBoard();
+        renderBlindStacks();
+        renderHolding();
+        renderTray();
+        updateHUD();
+      }
+
+      function renderBoard() {
+        if (!boardStage) return;
+        const rect = boardStage.getBoundingClientRect();
+        const stageW = Math.max(260, rect.width || 360);
+        const stageH = Math.max(260, rect.height || 380);
+
+        const cellW = Math.min(54, Math.floor((stageW - 18) / 6.8));
+        const cellH = Math.min(62, Math.floor((stageH - 18) / 7.5));
+        state.cardW = cellW;
+        state.cardH = cellH;
+
+        const totalBoardW = cellW * 6.5;
+        const totalBoardH = cellH * 7.2;
+        const offsetX = Math.floor((stageW - totalBoardW) / 2);
+        const offsetY = Math.floor((stageH - totalBoardH) / 2);
+
+        boardStage.innerHTML = '';
+        const visible = state.cards
+          .filter(function (c) { return !c.removed; })
+          .sort(function (a, b) { return a.layer - b.layer; });
+
+        visible.forEach(function (card) {
+          const d = getDessertById(card.type);
+          const el = document.createElement('button');
+          el.type = 'button';
+          el.className = 'tile-card ' + (card.locked ? 'locked' : 'unlocked');
+          if (card.isMystery && card.locked) el.className += ' mystery';
+          if (card.justRevealed) {
+            el.className += ' revealed-anim';
+            card.justRevealed = false;
+          }
+
+          el.style.width = cellW + 'px';
+          el.style.height = cellH + 'px';
+          el.style.left = Math.round(offsetX + card.x * cellW) + 'px';
+          el.style.top = Math.round(offsetY + card.y * cellH - card.layer * 3) + 'px';
+          el.style.zIndex = String(10 + card.layer * 2);
+          el.style.backgroundColor = (card.isMystery && card.locked) ? '#E8D2BA' : d.tint;
+          el.style.fontSize = Math.floor(cellW * 0.54) + 'px';
+          el.textContent = (card.isMystery && card.locked) ? '?' : d.emoji;
+
+          if (!card.locked) {
+            el.addEventListener('click', function () {
+              onSelectBoardCard(card, el);
+            });
+          }
+          boardStage.appendChild(el);
+        });
+      }
+
+      function renderBlindStacks() {
+        const hasBlind = state.blindStacks[0].length > 0 || state.blindStacks[1].length > 0;
+        blindStacksArea.style.display = hasBlind ? 'flex' : 'none';
+        if (!hasBlind) return;
+
+        [blindStackLeftEl, blindStackRightEl].forEach(function (container, idx) {
+          container.innerHTML = '';
+          const stack = state.blindStacks[idx];
+          if (stack.length === 0) {
+            container.innerHTML = '<div class="w-[52px] h-[58px] rounded-xl border-2 border-dashed border-[#DFC7AC] flex items-center justify-center text-xs text-[#C4A685] font-bold">空</div>';
+            return;
+          }
+          const topCard = stack[stack.length - 1];
+          const d = getDessertById(topCard.type);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'blind-stack-card';
+          btn.style.backgroundColor = d.tint;
+          btn.style.fontSize = '26px';
+          btn.innerHTML = '<span>' + d.emoji + '</span><span class="blind-stack-badge">' + stack.length + '</span>';
+          btn.addEventListener('click', function () {
+            onSelectBlindCard(idx, btn);
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function renderHolding() {
+        holdingArea.innerHTML = '';
+        state.holding.forEach(function (item, idx) {
+          const d = getDessertById(item.type);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'holding-card w-11 h-12 rounded-xl border-2 border-[#F3DEC5] shadow-[0_3px_0_#E5C8A8] flex items-center justify-center text-2xl active:scale-95';
+          btn.style.backgroundColor = d.tint;
+          btn.textContent = d.emoji;
+          btn.addEventListener('click', function () {
+            onSelectHoldingCard(idx, btn);
+          });
+          holdingArea.appendChild(btn);
+        });
+      }
+
+      function renderTray() {
+        const slots = trayGrid.querySelectorAll('.tray-slot');
+        slots.forEach(function (slot, idx) {
+          slot.innerHTML = '';
+          if (idx < state.tray.length) {
+            const item = state.tray[idx];
+            const d = getDessertById(item.type);
+            const div = document.createElement('div');
+            div.className = 'tray-card text-xl sm:text-2xl';
+            div.style.backgroundColor = d.tint;
+            div.textContent = d.emoji;
+            div.dataset.uid = item.uid;
+            slot.appendChild(div);
+          }
+        });
+      }
+
+      function updateHUD() {
+        const remainBoard = state.cards.filter(function (c) { return !c.removed; }).length;
+        const remainBlind = state.blindStacks[0].length + state.blindStacks[1].length;
+        const totalRemain = remainBoard + remainBlind + state.holding.length;
+        document.getElementById('remain-count').textContent = String(totalRemain);
+
+        document.getElementById('badge-undo').textContent = String(state.powerups.undo);
+        document.getElementById('badge-remove').textContent = String(state.powerups.remove);
+        document.getElementById('badge-shuffle').textContent = String(state.powerups.shuffle);
+
+        document.getElementById('btn-undo').disabled = state.powerups.undo <= 0 || state.history.length === 0;
+        document.getElementById('btn-remove').disabled = state.powerups.remove <= 0 || state.tray.length === 0;
+        document.getElementById('btn-shuffle').disabled = state.powerups.shuffle <= 0 || remainBoard <= 1;
+      }
+
+      function insertIntoTray(item) {
+        const sameIdx = state.tray.map(function (t) { return t.type; }).lastIndexOf(item.type);
+        if (sameIdx !== -1) {
+          state.tray.splice(sameIdx + 1, 0, item);
+        } else {
+          state.tray.push(item);
+        }
+      }
+
+      function onSelectBoardCard(card, el) {
+        if (state.isAnimating || card.locked || card.removed || state.tray.length >= 7) return;
+        sfx.playTap();
+        state.isAnimating = true;
+        state.history.push({
+          source: 'board',
+          cardUid: card.uid,
+          prevTray: state.tray.slice()
+        });
+        el.classList.add('card-exit');
+        setTimeout(function () {
+          card.removed = true;
+          insertIntoTray({ uid: card.uid, type: card.type });
+          updateOcclusion();
+          afterMoveCheck();
+        }, 90);
+      }
+
+      function onSelectBlindCard(stackIdx, el) {
+        const stack = state.blindStacks[stackIdx];
+        if (state.isAnimating || stack.length === 0 || state.tray.length >= 7) return;
+        sfx.playTap();
+        state.isAnimating = true;
+        const card = stack.pop();
+        state.history.push({
+          source: 'blind',
+          stackIdx: stackIdx,
+          card: card,
+          prevTray: state.tray.slice()
+        });
+        el.classList.add('card-exit');
+        setTimeout(function () {
+          insertIntoTray({ uid: card.uid, type: card.type });
+          afterMoveCheck();
+        }, 90);
+      }
+
+      function onSelectHoldingCard(idx, el) {
+        if (state.isAnimating || state.tray.length >= 7) return;
+        sfx.playTap();
+        state.isAnimating = true;
+        el.classList.add('card-exit');
+        setTimeout(function () {
+          const moved = state.holding.splice(idx, 1)[0];
+          state.history = [];
+          insertIntoTray(moved);
+          afterMoveCheck();
+        }, 90);
+      }
+
+      function afterMoveCheck() {
+        renderAll();
+        // 检查三连消除
+        const counts = {};
+        state.tray.forEach(function (t) {
+          counts[t.type] = (counts[t.type] || 0) + 1;
+        });
+        let matchedType = null;
+        Object.keys(counts).forEach(function (k) {
+          if (counts[k] >= 3) matchedType = k;
+        });
+
+        if (matchedType) {
+          state.combo += 1;
+          sfx.playMatch(state.combo);
+          const slots = trayGrid.querySelectorAll('.tray-card');
+          slots.forEach(function (node) {
+            const uid = node.dataset.uid;
+            const found = state.tray.find(function (t) { return t.uid === uid; });
+            if (found && found.type === matchedType) {
+              node.classList.add('matching-out');
+            }
+          });
+          setTimeout(function () {
+            let removedCount = 0;
+            state.tray = state.tray.filter(function (t) {
+              if (t.type === matchedType && removedCount < 3) {
+                removedCount++;
+                return false;
+              }
+              return true;
+            });
+            state.history = [];
+            renderAll();
+            checkWinOrLose();
+          }, 220);
+        } else {
+          state.combo = 0;
+          checkWinOrLose();
+        }
+      }
+
+      function checkWinOrLose() {
+        const remainBoard = state.cards.filter(function (c) { return !c.removed; }).length;
+        const remainBlind = state.blindStacks[0].length + state.blindStacks[1].length;
+        const totalRemain = remainBoard + remainBlind + state.holding.length + state.tray.length;
+
+        if (totalRemain === 0) {
+          state.isAnimating = false;
+          sfx.playWin();
+          const earnedStars = state.usedPowerupsCount === 0 ? 3 : (state.usedPowerupsCount <= 1 ? 2 : 1);
+          const prevStars = Number(progress.stars[state.level]) || 0;
+          if (earnedStars > prevStars) progress.stars[state.level] = earnedStars;
+          if (state.level >= progress.maxUnlocked && state.level < TOTAL_LEVELS) {
+            progress.maxUnlocked = state.level + 1;
+          }
+          saveProgress();
+
+          document.getElementById('win-stars').textContent = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+          document.getElementById('win-desc').textContent = '第 ' + state.level + ' 关「' + LEVEL_META[state.level].name + '」已保存记录~';
+          document.getElementById('btn-win-next').textContent = state.level >= TOTAL_LEVELS ? '返回主页' : '下一关';
+          winModal.classList.add('active');
+          return;
+        }
+
+        if (state.tray.length >= 7) {
+          state.isAnimating = false;
+          sfx.playLose();
+          loseModal.classList.add('active');
+          return;
+        }
+
+        state.isAnimating = false;
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
     })();
   </script>
 </body>
